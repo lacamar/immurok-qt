@@ -2,8 +2,8 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.1.0
-Release:        3%{?dist}
+Version:        0.1.1
+Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
 License:        Apache-2.0
@@ -61,6 +61,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Wed Dec 02 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.1-1
+- Reject missing slot and index args
+
 * Wed Dec 02 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.0-3
 - Build with lld
 

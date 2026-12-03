@@ -72,8 +72,8 @@ fn text<'a>(args: &'a Value, key: &str) -> &'a str {
     args[key].as_str().unwrap_or("")
 }
 
-fn number(args: &Value, key: &str) -> u8 {
-    args[key].as_u64().unwrap_or(0) as u8
+fn number(args: &Value, key: &str) -> Result<u8, String> {
+    args[key].as_u64().and_then(|n| u8::try_from(n).ok()).ok_or_else(|| format!("missing or invalid {key}"))
 }
 
 fn category(name: &str) -> Result<KeyCategory, String> {
@@ -354,7 +354,7 @@ pub fn run(op: &str, args: &Value) -> Result<Value, String> {
         "set_setting" => set_setting(setting_key(text(args, "key"))?, args["on"].as_bool().unwrap_or(false)).map(|_| Value::Null),
         "conn_params" => query_conn_params().map(|p| json!({"markup": conn_params_markup(&p)})),
         "unlink" => unlink(),
-        "unbind" => clear_other_slot(number(args, "n")).map(|_| Value::Null),
+        "unbind" => clear_other_slot(number(args, "n")?).map(|_| Value::Null),
         "slot_status" => Ok(slot_status().ok().as_ref().map(slots_json).unwrap_or(Value::Null)),
         "second_host" => Ok(json!(is_second_host(slot_status().ok()))),
         "pair_start" => pair_start().map(|_| Value::Null),
@@ -365,7 +365,7 @@ pub fn run(op: &str, args: &Value) -> Result<Value, String> {
             KeyCategory::Otp => get_otp(text(args, "name")).map(Value::from),
             _ => get_api(text(args, "name")).map(Value::from),
         },
-        "key_delete" => delete_key(category(text(args, "category"))?, number(args, "index")).map(|_| Value::Null),
+        "key_delete" => delete_key(category(text(args, "category"))?, number(args, "index")?).map(|_| Value::Null),
         "key_generate_ssh" => generate_ssh(text(args, "name")).map(|_| Value::Null),
         "key_import_ssh" => import_ssh(text(args, "name"), &read_file(text(args, "path"))?).map(|_| Value::Null),
         "key_add_otp" => add_otp_entry(args),
@@ -380,7 +380,7 @@ pub fn run(op: &str, args: &Value) -> Result<Value, String> {
             let hosts = slot_status().map(|h| h.supported).unwrap_or(false);
             Ok(json!({"bitmap": slots.bitmap, "hosts_supported": hosts}))
         }
-        "fp_delete" => fp_delete(number(args, "slot")).map(|_| Value::Null),
+        "fp_delete" => fp_delete(number(args, "slot")?).map(|_| Value::Null),
         "fp_verify" => fp_verify().map(Value::from),
         "fw_check" => fw_check(args),
         "pam_snapshot" => Ok(pam_snapshot()),
@@ -507,7 +507,7 @@ fn logs(ctl: &Ctl, emit: &dyn Fn(Value)) -> Result<Value, String> {
 pub fn run_stream(kind: &str, args: &Value, ctl: &Ctl, emit: &dyn Fn(Value)) -> Result<Value, String> {
     match kind {
         "enroll" => {
-            let slot = number(args, "slot");
+            let slot = number(args, "slot")?;
             let flag = ctl.cancel.clone();
             run_enrollment(slot, flag.clone(), |ev| {
                 emit(enroll_event(ev));
