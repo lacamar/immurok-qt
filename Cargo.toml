@@ -1,0 +1,15 @@
+[package]
+name = "immurok-qt"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+cxx = "1"
+cxx-qt = "0.10"
+cxx-qt-lib = { version = "0.10", features = ["qt_full"] }
+immurok-client = { git = "https://github.com/immurok/app-linux-rs", tag = "v0.9.4" }
+immurok-common = { git = "https://github.com/immurok/app-linux-rs", tag = "v0.9.4" }
+
+[build-dependencies]
+cxx-qt-build = { version = "0.10", features = ["link_qt_object_files"] }
