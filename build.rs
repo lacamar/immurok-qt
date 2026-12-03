@@ -1,7 +1,7 @@
 use cxx_qt_build::{CxxQtBuilder, QmlFile, QmlModule};
 use std::path::Path;
 
-const SINGLETONS: [&str; 5] = ["Theme", "Rpc", "Toasts", "Util", "Icons"];
+const SINGLETONS: [&str; 4] = ["Theme", "Rpc", "Util", "Icons"];
 
 fn main() {
     let mut files: Vec<QmlFile> = Vec::new();

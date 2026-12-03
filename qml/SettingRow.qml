@@ -10,11 +10,18 @@ Item {
     property bool subtitleBold: false
     property color subtitleTone: Theme.dim
     property color titleTone: Theme.fg
+    property bool clickable: false
+    signal activated
     property alias prefix: pre.data
     property alias subtitleItem: sub
     default property alias suffix: suf.data
     Layout.fillWidth: true
     implicitHeight: Math.max(56, inner.implicitHeight + 20)
+
+    TapHandler {
+        enabled: row.clickable
+        onTapped: row.activated()
+    }
 
     RowLayout {
         id: inner

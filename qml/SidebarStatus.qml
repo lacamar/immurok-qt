@@ -63,7 +63,7 @@ RowLayout {
                 side.connText = "Reading connection parameters from the device…"
                 popup.open()
                 Rpc.call("conn_params", {}, function(ok, value) {
-                    side.connText = ok ? value.markup : "Could not read the connection parameters: " + Rpc.friendly(value)
+                    side.connText = ok ? value.markup : "Could not read the connection parameters: " + Util.escapeHtml(Rpc.friendly(value))
                 })
             }
             contentItem: Txt { id: label; text: side.connected ? "Firmware " + side.dev.status.fw_version : ""; small: true; dim: true; wrapMode: Text.NoWrap }

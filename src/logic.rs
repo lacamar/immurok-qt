@@ -392,6 +392,11 @@ mod tests {
     }
 
     #[test]
+    fn gate_timeout_constant_covers_device_gate() {
+        assert!(immurok_client::keys::GATE_TIMEOUT >= std::time::Duration::from_secs(30));
+    }
+
+    #[test]
     fn phases_are_bounded() {
         for i in 0..200 {
             let t = f64::from(i) * 0.037;

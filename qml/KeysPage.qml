@@ -116,6 +116,8 @@ PageScroll {
 
             SettingRow {
                 visible: group.items.length === 0
+                clickable: true
+                onActivated: page.openAdd(group.modelData)
                 title: group.modelData.first[0]
                 subtitle: group.modelData.first[1]
                 prefix: [ Icon { name: "add"; size: 18 } ]

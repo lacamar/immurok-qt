@@ -22,7 +22,10 @@ Modal {
 
     function start(slot, callback) {
         reset(slot, callback)
-        streamId = Rpc.stream("enroll", { slot: slot }, onEvent, function() {})
+        streamId = Rpc.stream("enroll", { slot: slot }, onEvent, function() {
+            modal.streamId = -1
+            if (!modal.finished) modal.finish("cancelled")
+        })
     }
 
     function reset(slot, callback) {

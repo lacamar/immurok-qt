@@ -33,7 +33,7 @@ Item {
                 view = "content"
             } else {
                 haveData = false
-                if (String(value).indexOf("NOT_CONNECTED") < 0) win.toast("Daemon unavailable: " + value)
+                if (win.visible && String(value).indexOf("NOT_CONNECTED") < 0) win.toast("Daemon unavailable: " + value)
                 view = "disconnected"
             }
         })

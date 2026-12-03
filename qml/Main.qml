@@ -13,6 +13,7 @@ QtObject {
         previewMode: app.grabPath !== ""
     }
     property SetupWizard setup: SetupWizard {
+        onActionRequested: function(name) { app.handle(name) }
         onVisibleChanged: app.checkExit()
         previewMode: app.grabPath !== ""
     }
@@ -39,9 +40,18 @@ QtObject {
         for (const w of [main, setup, quick]) w.close()
     }
 
+    function allHidden() {
+        return !main.visible && !setup.visible && !quick.visible && !quick.holding
+    }
+
     function checkExit() {
         if (service || grabPath !== "") return
-        if (!main.visible && !setup.visible && !quick.visible && !quick.holding) Qt.quit()
+        if (allHidden()) exitTimer.restart()
+    }
+
+    property Timer exitTimer: Timer {
+        interval: 400
+        onTriggered: if (app.allHidden()) Qt.quit()
     }
 
     function quit() {
@@ -90,6 +100,7 @@ QtObject {
         else if (scene === "link-failed") main.linkDialog.preview(false, "FAILED", "Linking timed out: the device button was not pressed within 30 seconds. Please try again.")
         else if (scene === "toast") main.toast("Public key copied")
         else if (scene === "keys-sample") { main.pageIndex = 2; present(main); sample.start(); return { win: main, wait: 3200 } }
+        else if (scene === "logs-sample") { main.pageIndex = 5; present(main); sample.start(); return { win: main, wait: 3200 } }
         else if (scene === "firmware-updating") { main.pageIndex = 0; present(main); sample.start(); return { win: main, wait: 3200 } }
         else if (scene === "quickfill") { quick.open(); return { win: quick, wait: 1500 } }
         return { win: main, wait: 900 }
@@ -109,7 +120,9 @@ QtObject {
     property Timer sample: Timer {
         interval: 2000
         onTriggered: {
-            if (Util.grabScene() === "keys-sample") {
+            if (Util.grabScene() === "logs-sample") {
+                main.logsPage.sample()
+            } else if (Util.grabScene() === "keys-sample") {
                 main.keysPage.entries = [
                     { index: 0, category: "otp", name: "github", service: "GitHub", line: "" },
                     { index: 1, category: "otp", name: "aws-root", service: "Amazon", line: "" },

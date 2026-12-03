@@ -29,8 +29,17 @@ ApplicationWindow {
         link: Theme.primary
     }
 
+    function closeOverlays() {
+        if (gateModal.open) gateModal.cancel()
+        if (enrollModal.open) enrollModal.cancel()
+        if (confirmModal.open) confirmModal.finish(false)
+        if (keyAddModal.open && !keyAddModal.busy) keyAddModal.finish("")
+    }
+
+    onVisibleChanged: if (!visible) closeOverlays()
+
     function toast(text, secs) {
-        Toasts.show(text, secs)
+        toastHost.add(text, secs)
     }
 
     function confirm(title, message, yes, callback, danger) {
@@ -84,7 +93,7 @@ ApplicationWindow {
             EnrollModal { id: enrollModal }
             KeyAddModal { id: keyAddModal }
             LinkGuideModal { id: linkModal }
-            ToastHost {}
+            ToastHost { id: toastHost }
         }
     ]
 

@@ -56,6 +56,18 @@ Item {
         }
     }
 
+    function sample() {
+        append([
+            { text: "2026-12-03 09:12:01 INFO  daemon: connected to immurok IK-1", level: "plain" },
+            { text: "2026-12-03 09:12:02 DEBUG ble: poll status", level: "dim" },
+            { text: "2026-12-03 09:12:04 WARN  ble: slow response (412 ms)", level: "warn" },
+            { text: "2026-12-03 09:12:09 ERROR socket: read failed: timed out", level: "error" },
+            { text: "2026-12-03 09:12:10 INFO  daemon: gate approved", level: "plain" }
+        ])
+        phase = "live"
+        badge = "● Live (debug)"
+    }
+
     function jumpToEnd() {
         follow = true
         pausedLines = 0

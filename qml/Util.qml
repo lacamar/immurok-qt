@@ -22,6 +22,10 @@ QtObject {
         return flat.length > limit ? flat.slice(0, limit) + "…" : flat
     }
 
+    function escapeHtml(text) {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    }
+
     function copy(text) {
         Backend.local("clipboard_set", JSON.stringify({ text: text }))
     }

@@ -8,11 +8,8 @@ Item {
 
     ListModel { id: toasts }
 
-    Connections {
-        target: Toasts
-        function onShown(text, secs) {
-            toasts.append({ message: text, secs: secs, stamp: Date.now() })
-        }
+    function add(text, secs) {
+        toasts.append({ message: String(text), secs: secs || 3, stamp: Date.now() })
     }
 
     Column {

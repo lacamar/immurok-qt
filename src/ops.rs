@@ -474,6 +474,12 @@ fn logs(ctl: &Ctl, emit: &dyn Fn(Value)) -> Result<Value, String> {
     let stream = open_log_stream()?;
     let reader = stream.try_clone().map_err(|e| e.to_string())?;
     *ctl.sock.lock().unwrap() = Some(stream);
+    if ctl.cancel.load(Ordering::Relaxed) {
+        if let Some(s) = ctl.sock.lock().unwrap().take() {
+            let _ = s.shutdown(Shutdown::Both);
+        }
+        return Ok(Value::Null);
+    }
     let level = probe_log_level();
     emit(json!({"t": "live", "badge": live_badge(level.as_deref())}));
     let mut reader = BufReader::new(reader);

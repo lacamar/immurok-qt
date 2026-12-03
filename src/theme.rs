@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use cxx_qt::Threading;
+use notify::{RecursiveMode, Watcher};
 use cxx_qt_lib::QString;
 use serde_json::{Map, Value, json};
 
@@ -87,19 +88,33 @@ impl cxx_qt::Initialize for qobject::ThemeSource {
         let initial = load_palette();
         self.as_mut().set_colors(QString::from(initial.as_str()));
         let handle = self.qt_thread();
-        std::thread::spawn(move || {
-            let mut last = initial;
-            loop {
-                std::thread::sleep(Duration::from_millis(500));
-                let next = load_palette();
-                if next != last {
-                    last = next.clone();
-                    if handle.queue(move |mut theme| theme.as_mut().set_colors(QString::from(next.as_str()))).is_err() {
-                        break;
-                    }
-                }
+        std::thread::spawn(move || watch_palette(initial, handle));
+    }
+}
+
+fn watch_palette(mut last: String, handle: cxx_qt::CxxQtThread<qobject::ThemeSource>) {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let Ok(mut watcher) = notify::recommended_watcher(move |_| {
+        let _ = tx.send(());
+    }) else {
+        return;
+    };
+    let file = colors_path();
+    let dir = file.parent().map(PathBuf::from).unwrap_or_default();
+    let _ = watcher.watch(&dir, RecursiveMode::NonRecursive);
+    if let Some(parent) = dir.parent() {
+        let _ = watcher.watch(parent, RecursiveMode::NonRecursive);
+    }
+    while rx.recv().is_ok() {
+        std::thread::sleep(Duration::from_millis(80));
+        while rx.try_recv().is_ok() {}
+        let next = load_palette();
+        if next != last {
+            last = next.clone();
+            if handle.queue(move |mut theme| theme.as_mut().set_colors(QString::from(next.as_str()))).is_err() {
+                break;
             }
-        });
+        }
     }
 }
 

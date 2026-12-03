@@ -32,6 +32,10 @@ AppWindow {
     readonly property bool linked: derived.linked
     readonly property bool ready: snap.connected && linked
 
+    signal actionRequested(string name)
+
+    Shortcut { sequences: ["Ctrl+Q"]; onActivated: wiz.actionRequested("quit") }
+
     function setSnap(next, initial) {
         if (!initial) next.fp = next.connected ? snap.fp : null
         snap = next

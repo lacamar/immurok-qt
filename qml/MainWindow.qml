@@ -8,6 +8,7 @@ AppWindow {
     property var dev: null
     property alias devicePage: devicePage
     property alias keysPage: keysPage
+    property alias logsPage: logsPage
     property bool polling: false
     property int pageIndex: 0
     signal actionRequested(string name)
@@ -45,6 +46,8 @@ AppWindow {
         triggeredOnStart: true
         onTriggered: win.poll()
     }
+
+    Shortcut { sequences: ["Ctrl+Q"]; onActivated: win.actionRequested("quit") }
 
     onClosing: function(close) {
         if (Rpc.local("fw_updating")) {
@@ -139,7 +142,7 @@ AppWindow {
                 KeysPage { id: keysPage; win: win; active: win.pageIndex === 2 && win.visible }
                 FingerprintsPage { win: win; active: win.pageIndex === 3 && win.visible }
                 PamPage { win: win; active: win.pageIndex === 4 && win.visible }
-                LogsPage { active: win.pageIndex === 5 && win.visible; windowShown: win.visible }
+                LogsPage { id: logsPage; active: win.pageIndex === 5 && win.visible; windowShown: win.visible }
             }
         }
     }

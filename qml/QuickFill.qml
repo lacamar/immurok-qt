@@ -23,6 +23,11 @@ AppWindow {
     signal holdEnded
 
     function open() {
+        if (visible) {
+            raise()
+            requestActivate()
+            return
+        }
         search.text = ""
         phase = "listing"
         hintText = ""
