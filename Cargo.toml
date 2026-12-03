@@ -1,8 +1,21 @@
 [package]
 name = "immurok-qt"
-version = "0.1.0"
+version = "0.9.4"
 edition = "2024"
 license = "Apache-2.0"
+description = "immurok settings app and auth dialog on Qt 6 (QML) and Rust"
+
+[lib]
+name = "immurok_qt"
+path = "src/lib.rs"
+
+[[bin]]
+name = "immurok-gui"
+path = "src/bin/immurok-gui.rs"
+
+[[bin]]
+name = "immurok-auth-dialog"
+path = "src/bin/immurok-auth-dialog.rs"
 
 [dependencies]
 cxx = "1"
@@ -10,6 +23,13 @@ cxx-qt = "0.10"
 cxx-qt-lib = { version = "0.10", features = ["qt_full"] }
 immurok-client = { git = "https://github.com/immurok/app-linux-rs", tag = "v0.9.4" }
 immurok-common = { git = "https://github.com/immurok/app-linux-rs", tag = "v0.9.4" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
 
 [build-dependencies]
 cxx-qt-build = { version = "0.10", features = ["link_qt_object_files"] }
