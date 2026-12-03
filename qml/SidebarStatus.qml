@@ -22,7 +22,7 @@ RowLayout {
         Layout.alignment: Qt.AlignTop
         name: side.iconName
         size: 32
-        color: side.connected && side.paired && !side.unpaired ? Theme.primary : Theme.onSurface
+        color: side.connected && side.paired && !side.unpaired ? Theme.primary : Theme.fg
     }
 
     ColumnLayout {

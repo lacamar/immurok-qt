@@ -90,7 +90,7 @@ Group {
     SettingRow {
         title: fw.statusTitle
         subtitle: fw.phase === "ready" ? fw.notes : ""
-        titleTone: fw.outdated ? Theme.error : Theme.onSurface
+        titleTone: fw.outdated ? Theme.error : Theme.fg
     }
     ColumnLayout {
         visible: fw.phase === "updating"

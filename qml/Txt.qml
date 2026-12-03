@@ -5,7 +5,7 @@ Label {
     property bool dim: false
     property bool strong: false
     property bool small: false
-    property color tone: dim ? Theme.dim : Theme.onSurface
+    property color tone: dim ? Theme.dim : Theme.fg
     color: tone
     textFormat: Text.PlainText
     wrapMode: Text.Wrap

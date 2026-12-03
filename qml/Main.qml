@@ -89,6 +89,8 @@ QtObject {
         else if (scene === "link-ecdh") main.linkDialog.preview(true, "ECDH", "")
         else if (scene === "link-failed") main.linkDialog.preview(false, "FAILED", "Linking timed out: the device button was not pressed within 30 seconds. Please try again.")
         else if (scene === "toast") main.toast("Public key copied")
+        else if (scene === "keys-sample") { main.pageIndex = 2; present(main); sample.start(); return { win: main, wait: 3200 } }
+        else if (scene === "firmware-updating") { main.pageIndex = 0; present(main); sample.start(); return { win: main, wait: 3200 } }
         else if (scene === "quickfill") { quick.open(); return { win: quick, wait: 1500 } }
         return { win: main, wait: 900 }
     }
@@ -99,8 +101,30 @@ QtObject {
         onTriggered: {
             const target = app.sceneWindow(Util.grabScene())
             settle.target = target.win
-            settle.interval = target.wait
+            settle.interval = Util.env("IMMUROK_QT_GRAB_DELAY") ? parseInt(Util.env("IMMUROK_QT_GRAB_DELAY")) : target.wait
             settle.start()
+        }
+    }
+
+    property Timer sample: Timer {
+        interval: 2000
+        onTriggered: {
+            if (Util.grabScene() === "keys-sample") {
+                main.keysPage.entries = [
+                    { index: 0, category: "otp", name: "github", service: "GitHub", line: "" },
+                    { index: 1, category: "otp", name: "aws-root", service: "Amazon", line: "" },
+                    { index: 0, category: "api", name: "openai", service: "", line: "" },
+                    { index: 0, category: "ssh", name: "work-laptop", service: "", line: "ecdsa-sha2-nistp256 AAAA work-laptop" }
+                ]
+                main.keysPage.shownId = "otp0"
+                main.keysPage.shownCode = "492817"
+            } else {
+                main.devicePage.firmware.device = "1.9.0.fb6f"
+                main.devicePage.firmware.phase = "updating"
+                main.devicePage.firmware.stage = "hop 1/2: writing firmware"
+                main.devicePage.firmware.fraction = 0.42
+                main.devicePage.firmware.outdated = true
+            }
         }
     }
 

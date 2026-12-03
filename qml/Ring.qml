@@ -24,7 +24,7 @@ Canvas {
         ctx.reset()
         const cx = width / 2, cy = height / 2, r = Math.min(width, height) / 2 - 4
         ctx.lineWidth = 4
-        ctx.strokeStyle = Qt.alpha(Theme.onSurface, 0.2)
+        ctx.strokeStyle = Qt.alpha(Theme.fg, 0.2)
         ctx.beginPath()
         ctx.arc(cx, cy, r, 0, Math.PI * 2)
         ctx.stroke()

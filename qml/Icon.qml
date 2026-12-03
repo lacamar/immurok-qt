@@ -5,7 +5,7 @@ Item {
     id: root
     property string name
     property real size: 20
-    property color color: Theme.onSurface
+    property color color: Theme.fg
     readonly property var def: Icons.paths[name]
     implicitWidth: size
     implicitHeight: size

@@ -93,7 +93,7 @@ AppWindow {
                     wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
                     font.family: Theme.mono
                     font.pixelSize: 13
-                    color: Theme.onSurface
+                    color: Theme.fg
                     text: Util.oneLine(dialog.args.command || "", 300)
                 }
             }

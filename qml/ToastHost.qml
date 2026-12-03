@@ -31,7 +31,7 @@ Item {
                 width: Math.min(label.implicitWidth + 36, host.width - 40)
                 height: label.implicitHeight + 20
                 radius: 10
-                color: Theme.dark ? Theme.onSurface : Theme.onSurface
+                color: Theme.dark ? Theme.fg : Theme.fg
                 opacity: 0.96
                 Txt {
                     id: label

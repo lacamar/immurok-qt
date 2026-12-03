@@ -135,7 +135,7 @@ PageScroll {
                     subtitleMono: showing
                     subtitleSize: showing ? 22 : 12
                     subtitleBold: showing
-                    subtitleTone: showing ? Theme.onSurface : Theme.dim
+                    subtitleTone: showing ? Theme.fg : Theme.dim
                     Btn { visible: row.showing; kind: "flat"; iconName: "copy"; implicitWidth: 34; onClicked: { Util.copy(page.shownCode); page.win.toast("Code copied", 2) } }
                     Btn {
                         text: page.busyId === row.rowId ? "Touch the device…" : group.modelData.primary

@@ -10,14 +10,14 @@ ApplicationWindow {
     color: Theme.surface
     palette {
         window: Theme.surface
-        windowText: Theme.onSurface
+        windowText: Theme.fg
         base: Theme.surfaceVariant
         alternateBase: Theme.surface
-        text: Theme.onSurface
+        text: Theme.fg
         button: Theme.surfaceVariant
-        buttonText: Theme.onSurface
+        buttonText: Theme.fg
         highlight: Theme.primary
-        highlightedText: Theme.onPrimary
+        highlightedText: Theme.primaryFg
         placeholderText: Theme.dim
         mid: Theme.outline
         midlight: Theme.border
@@ -25,7 +25,7 @@ ApplicationWindow {
         dark: Theme.outline
         shadow: Theme.shadow
         toolTipBase: Theme.surfaceVariant
-        toolTipText: Theme.onSurface
+        toolTipText: Theme.fg
         link: Theme.primary
     }
 

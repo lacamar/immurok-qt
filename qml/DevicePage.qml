@@ -7,6 +7,7 @@ PageScroll {
     property bool active: false
     property bool busy: false
     property var view: computeView()
+    property alias firmware: firmwareGroup
     readonly property string emptyHint: "To fill this slot, open immurok on that computer and click \"Link This Computer\"."
     readonly property string foreignHint: "Linked to another computer. Link this computer first to manage this slot."
 
@@ -131,7 +132,7 @@ PageScroll {
                             Layout.preferredWidth: 1
                             Layout.fillHeight: true
                             spacing: 6
-                            Icon { Layout.alignment: Qt.AlignHCenter; name: "computer"; size: 36; color: modelData.bound ? Theme.primary : Theme.onSurface }
+                            Icon { Layout.alignment: Qt.AlignHCenter; name: "computer"; size: 36; color: modelData.bound ? Theme.primary : Theme.fg }
                             Txt { Layout.alignment: Qt.AlignHCenter; text: "Host " + modelData.n; strong: true; font.pixelSize: 16 }
                             Txt { Layout.alignment: Qt.AlignHCenter; visible: modelData.thisComputer; text: "This computer"; small: true; tone: Theme.primary }
                             Txt { Layout.alignment: Qt.AlignHCenter; text: modelData.bound ? "● Linked" : "○ Not linked"; dim: true }
@@ -159,5 +160,5 @@ PageScroll {
         }
     }
 
-    FirmwareGroup { win: page.win; active: page.active }
+    FirmwareGroup { id: firmwareGroup; win: page.win; active: page.active }
 }

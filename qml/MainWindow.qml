@@ -6,6 +6,8 @@ AppWindow {
     id: win
     objectName: "main"
     property var dev: null
+    property alias devicePage: devicePage
+    property alias keysPage: keysPage
     property bool polling: false
     property int pageIndex: 0
     signal actionRequested(string name)
@@ -116,7 +118,7 @@ AppWindow {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             spacing: 12
-                            Icon { name: nav.modelData.icon; size: 18; color: win.pageIndex === nav.index ? Theme.primary : Theme.onSurface }
+                            Icon { name: nav.modelData.icon; size: 18; color: win.pageIndex === nav.index ? Theme.primary : Theme.fg }
                             Txt { Layout.fillWidth: true; text: nav.modelData.label; wrapMode: Text.NoWrap; strong: win.pageIndex === nav.index }
                         }
                     }
@@ -132,9 +134,9 @@ AppWindow {
                 Layout.fillHeight: true
                 currentIndex: win.pageIndex
 
-                DevicePage { win: win; active: win.pageIndex === 0 && win.visible }
+                DevicePage { id: devicePage; win: win; active: win.pageIndex === 0 && win.visible }
                 FeaturesPage { win: win }
-                KeysPage { win: win; active: win.pageIndex === 2 && win.visible }
+                KeysPage { id: keysPage; win: win; active: win.pageIndex === 2 && win.visible }
                 FingerprintsPage { win: win; active: win.pageIndex === 3 && win.visible }
                 PamPage { win: win; active: win.pageIndex === 4 && win.visible }
                 LogsPage { active: win.pageIndex === 5 && win.visible; windowShown: win.visible }

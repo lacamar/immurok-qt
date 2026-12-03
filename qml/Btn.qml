@@ -6,7 +6,7 @@ Button {
     property string kind: "default"
     property string iconName: ""
     property real iconSize: 16
-    readonly property color textTone: kind === "accent" || kind === "pill" ? Theme.onPrimary : kind === "danger" ? Theme.onError : Theme.onSurface
+    readonly property color textTone: kind === "accent" || kind === "pill" ? Theme.primaryFg : kind === "danger" ? Theme.errorFg : Theme.fg
     implicitHeight: 34
     implicitWidth: Math.max(34, row.implicitWidth + 28)
     hoverEnabled: true

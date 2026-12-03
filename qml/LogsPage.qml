@@ -65,11 +65,11 @@ Item {
     }
 
     onActiveChanged: if (active && streamId < 0 && phase === "connecting") connectStream()
-    onWindowShownChanged: if (!windowShown) { closeStream(); phase = "closed"; badge = "● Stream closed" } else if (active && phase === "closed") connectStream()
+    onWindowShownChanged: if (!windowShown) { closeStream(); lines.clear(); phase = "connecting"; badge = "● Connecting…"; pausedLines = 0 }
     Component.onDestruction: closeStream()
 
     function levelColor(level) {
-        return level === "error" ? Theme.error : level === "warn" ? Theme.warning : level === "dim" ? Theme.dim : Theme.onSurface
+        return level === "error" ? Theme.error : level === "warn" ? Theme.warning : level === "dim" ? Theme.dim : Theme.fg
     }
 
     ColumnLayout {

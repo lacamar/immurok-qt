@@ -269,7 +269,7 @@ AppWindow {
                         spacing: 10
                         Txt { Layout.alignment: Qt.AlignHCenter; text: "The immurok daemon is not running"; strong: true; tone: Theme.error }
                         Txt { Layout.alignment: Qt.AlignHCenter; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: wiz.snap.daemon_err; small: true; dim: true }
-                        TextEdit { Layout.alignment: Qt.AlignHCenter; readOnly: true; selectByMouse: true; text: "sudo systemctl start immurok-daemon"; color: Theme.onSurface; font.family: Theme.mono }
+                        TextEdit { Layout.alignment: Qt.AlignHCenter; readOnly: true; selectByMouse: true; text: "sudo systemctl start immurok-daemon"; color: Theme.fg; font.family: Theme.mono }
                     }
                     ColumnLayout {
                         visible: wiz.snap.daemon_ok

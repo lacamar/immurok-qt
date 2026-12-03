@@ -9,7 +9,7 @@ Item {
     property int subtitleSize: 12
     property bool subtitleBold: false
     property color subtitleTone: Theme.dim
-    property color titleTone: Theme.onSurface
+    property color titleTone: Theme.fg
     property alias prefix: pre.data
     property alias subtitleItem: sub
     default property alias suffix: suf.data

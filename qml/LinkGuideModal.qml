@@ -145,7 +145,7 @@ Modal {
                     anchors.centerIn: parent
                     name: stepRow.phase === "done" ? "check" : stepRow.icon
                     size: 18
-                    color: stepRow.phase === "done" ? Theme.success : stepRow.phase === "active" ? Theme.primary : Qt.alpha(Theme.onSurface, 0.55)
+                    color: stepRow.phase === "done" ? Theme.success : stepRow.phase === "active" ? Theme.primary : Qt.alpha(Theme.fg, 0.55)
                 }
             }
             ColumnLayout {

@@ -202,7 +202,7 @@ Item {
                     onClicked: page.add(page.info.first_free)
                     contentItem: ColumnLayout {
                         spacing: 6
-                        Icon { Layout.alignment: Qt.AlignHCenter; name: "add"; size: 40; color: Theme.onSurface }
+                        Icon { Layout.alignment: Qt.AlignHCenter; name: "add"; size: 40; color: Theme.fg }
                         Txt { Layout.alignment: Qt.AlignHCenter; text: "Add Fingerprint" }
                     }
                     background: Rectangle { radius: Theme.radius; color: "transparent"; border.color: Theme.border; border.width: 1 }
