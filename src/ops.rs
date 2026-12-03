@@ -9,25 +9,30 @@ use serde_json::{Value, json};
 
 use immurok_client::enroll_hint::{step_arrow, step_hint};
 use immurok_client::enroll_session::{Continue, EnrollProgress, run_enrollment};
-use immurok_client::fingerprint::{FpSlots, SWITCH_SLOT, enroll_cancel, fp_delete, fp_list, fp_verify};
+use immurok_client::fingerprint::{
+    FpSlots, SWITCH_SLOT, enroll_cancel, fp_delete, fp_list, fp_verify,
+};
 use immurok_client::fwupdate::store::FwStore;
 use immurok_client::fwupdate::{PreparedUpdate, execute, prepare, query_device_status};
-use immurok_client::hosts::{HostSlots, clear_other_slot, clear_own_slot, pair_progress, pair_start, slot_status};
+use immurok_client::hosts::{
+    HostSlots, clear_other_slot, clear_own_slot, pair_progress, pair_start, slot_status,
+};
 use immurok_client::keys::{
-    KeyCategory, KeyEntry, add_api, add_otp, cancel_gate, capacity, delete_key, generate_ssh, get_api, get_otp,
-    import_ssh, list_keys, ssh_public_key_line,
+    KeyCategory, KeyEntry, add_api, add_otp, cancel_gate, capacity, delete_key, generate_ssh,
+    get_api, get_otp, import_ssh, list_keys, ssh_public_key_line,
 };
 use immurok_client::keys_import::{base32_decode, parse_otp_import_file};
 use immurok_client::pam::{HelperReport, PamError, run_helper, service_status, services_to_repair};
 use immurok_client::status::{
-    SettingKey, Settings, query_conn_params, query_paired, query_settings, query_status, set_setting,
+    SettingKey, Settings, query_conn_params, query_paired, query_settings, query_status,
+    set_setting,
 };
 use immurok_client::{open_log_stream, probe_isolation, probe_log_level};
 
 use crate::errors::{friendly, fw_friendly};
 use crate::logic::{
-    LOG_CAP, ProgressMerger, Snapshot, classify, conn_params_markup, failure_dialog_text, is_outdated,
-    is_second_host, live_badge, open_bluetooth_settings, plan_label,
+    LOG_CAP, ProgressMerger, Snapshot, classify, conn_params_markup, failure_dialog_text,
+    is_outdated, is_second_host, live_badge, open_bluetooth_settings, plan_label,
 };
 use crate::settings_store;
 
@@ -46,7 +51,11 @@ pub fn fw_updating() -> bool {
 }
 
 pub fn register(id: i32, kind: &str) -> Arc<Ctl> {
-    let ctl = Arc::new(Ctl { kind: kind.into(), cancel: Arc::new(AtomicBool::new(false)), sock: Mutex::new(None) });
+    let ctl = Arc::new(Ctl {
+        kind: kind.into(),
+        cancel: Arc::new(AtomicBool::new(false)),
+        sock: Mutex::new(None),
+    });
     STREAMS.lock().unwrap().push((id, ctl.clone()));
     ctl
 }
@@ -56,7 +65,12 @@ pub fn unregister(id: i32) {
 }
 
 pub fn stop(id: i32) {
-    let ctl = STREAMS.lock().unwrap().iter().find(|(i, _)| *i == id).map(|(_, c)| c.clone());
+    let ctl = STREAMS
+        .lock()
+        .unwrap()
+        .iter()
+        .find(|(i, _)| *i == id)
+        .map(|(_, c)| c.clone());
     if let Some(ctl) = ctl {
         ctl.cancel.store(true, Ordering::Relaxed);
         if let Some(s) = ctl.sock.lock().unwrap().take() {
@@ -73,7 +87,10 @@ fn text<'a>(args: &'a Value, key: &str) -> &'a str {
 }
 
 fn number(args: &Value, key: &str) -> Result<u8, String> {
-    args[key].as_u64().and_then(|n| u8::try_from(n).ok()).ok_or_else(|| format!("missing or invalid {key}"))
+    args[key]
+        .as_u64()
+        .and_then(|n| u8::try_from(n).ok())
+        .ok_or_else(|| format!("missing or invalid {key}"))
 }
 
 fn category(name: &str) -> Result<KeyCategory, String> {
@@ -115,7 +132,11 @@ fn poll() -> Value {
         Ok(s) => {
             let settings = query_settings().ok();
             let paired = query_paired().unwrap_or(false);
-            let slots = if s.connected { slot_status().ok() } else { None };
+            let slots = if s.connected {
+                slot_status().ok()
+            } else {
+                None
+            };
             json!({
                 "down": false,
                 "status": {
@@ -156,7 +177,11 @@ fn unlink() -> Result<Value, String> {
 
 fn pair_failure(args: &Value) -> Value {
     let params = query_conn_params().ok();
-    json!(failure_dialog_text(text(args, "raw"), args["second_host"].as_bool().unwrap_or(false), params.as_ref()))
+    json!(failure_dialog_text(
+        text(args, "raw"),
+        args["second_host"].as_bool().unwrap_or(false),
+        params.as_ref()
+    ))
 }
 
 fn keys() -> Value {
@@ -190,7 +215,10 @@ fn otp_import_read(args: &Value) -> Result<Value, String> {
     let path = text(args, "path");
     let content = read_file(path)?;
     let (entries, skipped) = parse_otp_import_file(path, &content)?;
-    let used = list_keys().into_iter().filter(|e| e.category == KeyCategory::Otp).count();
+    let used = list_keys()
+        .into_iter()
+        .filter(|e| e.category == KeyCategory::Otp)
+        .count();
     let free = (capacity(KeyCategory::Otp) as usize).saturating_sub(used);
     if entries.len() > free {
         return Err(format!(
@@ -205,12 +233,20 @@ fn otp_import_read(args: &Value) -> Result<Value, String> {
 fn fw_check(args: &Value) -> Result<Value, String> {
     let st = query_device_status().ok().filter(|s| s.connected);
     let store = FwStore::open_default().map_err(|e| fw_friendly(&e))?;
-    let prep = prepare(&store, args["force"].as_bool().unwrap_or(false)).map_err(|e| fw_friendly(&e))?;
-    let device = st.as_ref().map(|s| s.version.clone()).unwrap_or_else(|| "-".into());
+    let prep =
+        prepare(&store, args["force"].as_bool().unwrap_or(false)).map_err(|e| fw_friendly(&e))?;
+    let device = st
+        .as_ref()
+        .map(|s| s.version.clone())
+        .unwrap_or_else(|| "-".into());
     let outdated = st.as_ref().is_some_and(|s| is_outdated(&s.version));
     let out = match &prep {
         Some(p) => {
-            let bridge = p.hops.first().zip(p.hops.last()).map(|(a, b)| (a.version.as_str(), b.version.as_str()));
+            let bridge = p
+                .hops
+                .first()
+                .zip(p.hops.last())
+                .map(|(a, b)| (a.version.as_str(), b.version.as_str()));
             json!({
                 "device": device,
                 "outdated": outdated,
@@ -227,7 +263,9 @@ fn fw_check(args: &Value) -> Result<Value, String> {
 }
 
 fn pam_snapshot() -> Value {
-    let (sudo_on, polkit_on) = query_settings().map(|s| (s.unlock_sudo, s.unlock_polkit)).unwrap_or((true, true));
+    let (sudo_on, polkit_on) = query_settings()
+        .map(|s| (s.unlock_sudo, s.unlock_polkit))
+        .unwrap_or((true, true));
     json!({
         "services": service_status()
             .iter()
@@ -246,10 +284,14 @@ pub fn pam_error_text(e: &PamError) -> String {
             .find(|l| l.starts_with("ERROR:"))
             .cloned()
             .unwrap_or_else(|| "PAM helper failed".into()),
-        PamError::NoPolkitAgent => "No polkit authentication agent is running. Start your desktop's polkit agent, or run \
+        PamError::NoPolkitAgent => {
+            "No polkit authentication agent is running. Start your desktop's polkit agent, or run \
                                     `immurok-cli pam install sudo` in a terminal."
-            .into(),
-        PamError::HelperNotFound => "immurok-pam-helper was not found. Re-run `make install`.".into(),
+                .into()
+        }
+        PamError::HelperNotFound => {
+            "immurok-pam-helper was not found. Re-run `make install`.".into()
+        }
         PamError::Spawn(s) => format!("Could not run pkexec: {s}"),
     }
 }
@@ -259,7 +301,11 @@ fn pam_report_toasts(action: &str, report: &HelperReport) -> Vec<String> {
         .lines
         .iter()
         .map(|line| {
-            let svc = line.rsplit('(').next().map(|s| s.trim_end_matches(')')).unwrap_or("");
+            let svc = line
+                .rsplit('(')
+                .next()
+                .map(|s| s.trim_end_matches(')'))
+                .unwrap_or("");
             if line.contains("ALREADY_PRESENT") {
                 format!("Already present for {svc}")
             } else if line.contains("NOT_PRESENT") {
@@ -277,11 +323,28 @@ fn pam_error_json(e: &PamError) -> Value {
     let (toasts, dialog) = match e {
         PamError::AuthCancelled => (vec!["Authorization cancelled".to_string()], Value::Null),
         PamError::HelperFailed { lines, .. } => {
-            let errs: Vec<String> = lines.iter().filter(|l| l.starts_with("ERROR:")).cloned().collect();
-            (if errs.is_empty() { vec!["PAM helper failed".to_string()] } else { errs }, Value::Null)
+            let errs: Vec<String> = lines
+                .iter()
+                .filter(|l| l.starts_with("ERROR:"))
+                .cloned()
+                .collect();
+            (
+                if errs.is_empty() {
+                    vec!["PAM helper failed".to_string()]
+                } else {
+                    errs
+                },
+                Value::Null,
+            )
         }
-        PamError::NoPolkitAgent => (Vec::new(), json!({"title": "No authentication agent", "body": pam_error_text(e)})),
-        PamError::HelperNotFound => (Vec::new(), json!({"title": "Helper not found", "body": pam_error_text(e)})),
+        PamError::NoPolkitAgent => (
+            Vec::new(),
+            json!({"title": "No authentication agent", "body": pam_error_text(e)}),
+        ),
+        PamError::HelperNotFound => (
+            Vec::new(),
+            json!({"title": "Helper not found", "body": pam_error_text(e)}),
+        ),
         PamError::Spawn(_) => (vec![pam_error_text(e)], Value::Null),
     };
     json!({"ok": false, "toasts": toasts, "dialog": dialog, "message": pam_error_text(e)})
@@ -289,8 +352,14 @@ fn pam_error_json(e: &PamError) -> Value {
 
 fn pam_run(args: &Value) -> Value {
     let action = text(args, "action");
-    let services: Vec<String> =
-        args["services"].as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default();
+    let services: Vec<String> = args["services"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str().map(String::from))
+                .collect()
+        })
+        .unwrap_or_default();
     let refs: Vec<&str> = services.iter().map(String::as_str).collect();
     match run_helper(action, &refs) {
         Ok(report) => json!({"ok": true, "toasts": pam_report_toasts(action, &report)}),
@@ -306,7 +375,9 @@ pub fn wizard_probe() -> Snapshot {
     };
     let status = status.unwrap_or_default();
     let paired = query_paired().unwrap_or(false);
-    let (sudo_on, polkit_on) = query_settings().map(|s| (s.unlock_sudo, s.unlock_polkit)).unwrap_or((true, true));
+    let (sudo_on, polkit_on) = query_settings()
+        .map(|s| (s.unlock_sudo, s.unlock_polkit))
+        .unwrap_or((true, true));
     Snapshot {
         daemon_ok,
         daemon_err,
@@ -316,7 +387,10 @@ pub fn wizard_probe() -> Snapshot {
         paired,
         device_unpaired: status.device_unpaired,
         fp: None,
-        pam_to_repair: services_to_repair(sudo_on, polkit_on).into_iter().map(String::from).collect(),
+        pam_to_repair: services_to_repair(sudo_on, polkit_on)
+            .into_iter()
+            .map(String::from)
+            .collect(),
     }
 }
 
@@ -329,7 +403,16 @@ pub fn notify(body: &str) -> Result<u32, String> {
             "/org/freedesktop/Notifications",
             Some("org.freedesktop.Notifications"),
             "Notify",
-            &("immurok", 0u32, "com.immurok.Settings", "immurok", body, Vec::<&str>::new(), hints, 5000i32),
+            &(
+                "immurok",
+                0u32,
+                "com.immurok.Settings",
+                "immurok",
+                body,
+                Vec::<&str>::new(),
+                hints,
+                5000i32,
+            ),
         )
         .map_err(|e| e.to_string())?;
     reply.body().deserialize::<u32>().map_err(|e| e.to_string())
@@ -351,11 +434,19 @@ fn notify_close(id: u32) -> Result<(), String> {
 pub fn run(op: &str, args: &Value) -> Result<Value, String> {
     match op {
         "poll" => Ok(poll()),
-        "set_setting" => set_setting(setting_key(text(args, "key"))?, args["on"].as_bool().unwrap_or(false)).map(|_| Value::Null),
+        "set_setting" => set_setting(
+            setting_key(text(args, "key"))?,
+            args["on"].as_bool().unwrap_or(false),
+        )
+        .map(|_| Value::Null),
         "conn_params" => query_conn_params().map(|p| json!({"markup": conn_params_markup(&p)})),
         "unlink" => unlink(),
         "unbind" => clear_other_slot(number(args, "n")?).map(|_| Value::Null),
-        "slot_status" => Ok(slot_status().ok().as_ref().map(slots_json).unwrap_or(Value::Null)),
+        "slot_status" => Ok(slot_status()
+            .ok()
+            .as_ref()
+            .map(slots_json)
+            .unwrap_or(Value::Null)),
         "second_host" => Ok(json!(is_second_host(slot_status().ok()))),
         "pair_start" => pair_start().map(|_| Value::Null),
         "pair_progress" => pair_progress().map(|p| json!(p.as_wire())),
@@ -365,9 +456,12 @@ pub fn run(op: &str, args: &Value) -> Result<Value, String> {
             KeyCategory::Otp => get_otp(text(args, "name")).map(Value::from),
             _ => get_api(text(args, "name")).map(Value::from),
         },
-        "key_delete" => delete_key(category(text(args, "category"))?, number(args, "index")?).map(|_| Value::Null),
+        "key_delete" => delete_key(category(text(args, "category"))?, number(args, "index")?)
+            .map(|_| Value::Null),
         "key_generate_ssh" => generate_ssh(text(args, "name")).map(|_| Value::Null),
-        "key_import_ssh" => import_ssh(text(args, "name"), &read_file(text(args, "path"))?).map(|_| Value::Null),
+        "key_import_ssh" => {
+            import_ssh(text(args, "name"), &read_file(text(args, "path"))?).map(|_| Value::Null)
+        }
         "key_add_otp" => add_otp_entry(args),
         "key_add_api" => add_api(text(args, "name"), text(args, "value")).map(|_| Value::Null),
         "otp_import_read" => otp_import_read(args),
@@ -386,10 +480,15 @@ pub fn run(op: &str, args: &Value) -> Result<Value, String> {
         "pam_snapshot" => Ok(pam_snapshot()),
         "pam_run" => Ok(pam_run(args)),
         "wizard_probe" => serde_json::to_value(wizard_probe()).map_err(|e| e.to_string()),
-        "wizard_fp" => Ok(fp_list().ok().map(|s| json!(s.bitmap)).unwrap_or(Value::Null)),
+        "wizard_fp" => Ok(fp_list()
+            .ok()
+            .map(|s| json!(s.bitmap))
+            .unwrap_or(Value::Null)),
         "open_bluetooth" => open_bluetooth_settings().map(|_| Value::Null),
         "notify" => notify(text(args, "body")).map(Value::from),
-        "notify_close" => notify_close(args["id"].as_u64().unwrap_or(0) as u32).map(|_| Value::Null),
+        "notify_close" => {
+            notify_close(args["id"].as_u64().unwrap_or(0) as u32).map(|_| Value::Null)
+        }
         other => Err(format!("unknown op {other}")),
     }
 }
@@ -397,8 +496,14 @@ pub fn run(op: &str, args: &Value) -> Result<Value, String> {
 fn enroll_event(ev: EnrollProgress) -> Value {
     match ev {
         EnrollProgress::GateWaiting => json!({"t": "gate"}),
-        EnrollProgress::Started => json!({"t": "started", "hint": step_hint(1), "arrow": step_arrow(1)}),
-        EnrollProgress::Step { next_step, captured, total } => json!({
+        EnrollProgress::Started => {
+            json!({"t": "started", "hint": step_hint(1), "arrow": step_arrow(1)})
+        }
+        EnrollProgress::Step {
+            next_step,
+            captured,
+            total,
+        } => json!({
             "t": "step",
             "next_step": next_step,
             "captured": captured,
@@ -427,7 +532,11 @@ fn enroll_event(ev: EnrollProgress) -> Value {
 }
 
 fn fw_update(emit: &dyn Fn(Value)) -> Result<Value, String> {
-    let prep = PREPARED.lock().unwrap().clone().ok_or("Nothing to update")?;
+    let prep = PREPARED
+        .lock()
+        .unwrap()
+        .clone()
+        .ok_or("Nothing to update")?;
     FW_UPDATING.store(true, Ordering::Relaxed);
     let target = prep.target_version.clone();
     let result = FwStore::open_default().and_then(|store| {
@@ -504,14 +613,23 @@ fn logs(ctl: &Ctl, emit: &dyn Fn(Value)) -> Result<Value, String> {
     Ok(Value::Null)
 }
 
-pub fn run_stream(kind: &str, args: &Value, ctl: &Ctl, emit: &dyn Fn(Value)) -> Result<Value, String> {
+pub fn run_stream(
+    kind: &str,
+    args: &Value,
+    ctl: &Ctl,
+    emit: &dyn Fn(Value),
+) -> Result<Value, String> {
     match kind {
         "enroll" => {
             let slot = number(args, "slot")?;
             let flag = ctl.cancel.clone();
             run_enrollment(slot, flag.clone(), |ev| {
                 emit(enroll_event(ev));
-                if flag.load(Ordering::Relaxed) { Continue::Stop } else { Continue::Go }
+                if flag.load(Ordering::Relaxed) {
+                    Continue::Stop
+                } else {
+                    Continue::Go
+                }
             });
             Ok(Value::Null)
         }

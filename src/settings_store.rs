@@ -76,7 +76,9 @@ pub fn path() -> PathBuf {
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| {
-            let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+            let home = std::env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("."));
             home.join(".config")
         });
     base.join("immurok").join("gui.json")
@@ -136,10 +138,16 @@ mod tests {
     fn roundtrip_and_mode_0600() {
         let dir = tempfile::tempdir().unwrap();
         let p = dir.path().join("sub").join("gui.json");
-        let mut s = GuiSettings { output: OutputChoice::Xdotool, ..Default::default() };
+        let mut s = GuiSettings {
+            output: OutputChoice::Xdotool,
+            ..Default::default()
+        };
         s.set_fingerprint_name(0, "Right thumb");
         save_to(&p, &s).unwrap();
-        assert_eq!(std::fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(
+            std::fs::metadata(&p).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
         assert_eq!(load_from(&p), s);
     }
 
@@ -153,7 +161,10 @@ mod tests {
 
     #[test]
     fn output_choice_serializes_lowercase() {
-        assert_eq!(serde_json::to_string(&OutputChoice::Xdotool).unwrap(), "\"xdotool\"");
+        assert_eq!(
+            serde_json::to_string(&OutputChoice::Xdotool).unwrap(),
+            "\"xdotool\""
+        );
     }
 
     #[test]
@@ -186,4 +197,3 @@ mod tests {
         assert_eq!(s.x11_hotkey, "ctrl+backslash");
     }
 }
-

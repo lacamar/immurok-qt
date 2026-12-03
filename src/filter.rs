@@ -41,4 +41,3 @@ mod tests {
         assert!(filter_entries(&all, "zzz").is_empty());
     }
 }
-

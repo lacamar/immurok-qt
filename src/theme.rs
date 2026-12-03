@@ -3,8 +3,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use cxx_qt::Threading;
-use notify::{RecursiveMode, Watcher};
 use cxx_qt_lib::QString;
+use notify::{RecursiveMode, Watcher};
 use serde_json::{Map, Value, json};
 
 const FALLBACK: [(&str, &str); 16] = [
@@ -55,23 +55,34 @@ pub fn colors_path() -> PathBuf {
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| {
-            let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+            let home = std::env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("."));
             home.join(".config")
         });
     base.join("noctalia").join("colors.json")
 }
 
 fn is_hex_color(s: &str) -> bool {
-    let Some(h) = s.strip_prefix('#') else { return false };
+    let Some(h) = s.strip_prefix('#') else {
+        return false;
+    };
     matches!(h.len(), 6 | 8) && h.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 pub fn merge_palette(file: Option<&str>) -> String {
-    let mut out: Map<String, Value> = FALLBACK.iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
+    let mut out: Map<String, Value> = FALLBACK
+        .iter()
+        .map(|(k, v)| (k.to_string(), json!(v)))
+        .collect();
     let parsed: Option<Map<String, Value>> = file.and_then(|t| serde_json::from_str(t).ok());
     if let Some(map) = parsed {
         for (k, _) in FALLBACK {
-            if let Some(v) = map.get(k).and_then(Value::as_str).filter(|v| is_hex_color(v)) {
+            if let Some(v) = map
+                .get(k)
+                .and_then(Value::as_str)
+                .filter(|v| is_hex_color(v))
+            {
                 out.insert(k.to_string(), json!(v));
             }
         }
@@ -111,7 +122,10 @@ fn watch_palette(mut last: String, handle: cxx_qt::CxxQtThread<qobject::ThemeSou
         let next = load_palette();
         if next != last {
             last = next.clone();
-            if handle.queue(move |mut theme| theme.as_mut().set_colors(QString::from(next.as_str()))).is_err() {
+            if handle
+                .queue(move |mut theme| theme.as_mut().set_colors(QString::from(next.as_str())))
+                .is_err()
+            {
                 break;
             }
         }
@@ -135,7 +149,9 @@ mod tests {
 
     #[test]
     fn file_overrides_valid_keys_only() {
-        let p = parsed(&merge_palette(Some(r##"{"mPrimary":"#00639b","mError":"red","extra":"#ffffff"}"##)));
+        let p = parsed(&merge_palette(Some(
+            r##"{"mPrimary":"#00639b","mError":"red","extra":"#ffffff"}"##,
+        )));
         assert_eq!(p["mPrimary"], "#00639b");
         assert_eq!(p["mError"], "#ffb4ab");
         assert!(p.get("extra").is_none());

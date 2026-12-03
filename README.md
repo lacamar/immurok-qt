@@ -5,4 +5,20 @@ Qt 6 (QML) settings app and auth dialog for the [immurok](https://github.com/imm
 - `immurok-gui`: settings, setup wizard, quick-fill (`--setup`, `--quick-fill`, `--gapplication-service`)
 - `immurok-auth-dialog`: touch prompt and `imk run --agent` approval
 
-Install: `dnf copr enable lacamar/arm64-misc && dnf install immurok-qt`
+## Install
+
+```
+sudo dnf copr enable lacamar/arm64-misc && sudo dnf install immurok-qt
+```
+
+## Usage
+
+Open *immurok* from the app menu. Bind `immurok-gui --quick-fill` to a key for OTP quick-fill.
+
+## Development
+
+```
+just test
+just lint
+just release
+```

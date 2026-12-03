@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use immurok_client::fingerprint::FpSlots;
-use immurok_client::fwupdate::{ProgressEvent, MANDATORY_MIN_VERSION, stage_label};
+use immurok_client::fwupdate::{MANDATORY_MIN_VERSION, ProgressEvent, stage_label};
 use immurok_client::hosts::HostSlots;
 use immurok_client::status::ConnParams;
 use immurok_common::fwupdate::version::{FirmwareVersion, normalize_semver};
@@ -17,14 +17,22 @@ pub struct Phases {
 impl Phases {
     pub fn at(t: f64, animated: bool) -> Self {
         if !animated {
-            return Self { ripple: 0.0, pressed: 0.0, led_on: true };
+            return Self {
+                ripple: 0.0,
+                pressed: 0.0,
+                led_on: true,
+            };
         }
         let r = (t % 1.4) / 1.4;
         let ripple = 1.0 - (1.0 - r) * (1.0 - r);
         let p = (t % 1.4) / 1.4;
         let pressed = 0.5 - 0.5 * (p * std::f64::consts::TAU).cos();
         let led_on = (t % 1.8) < 0.9;
-        Self { ripple, pressed, led_on }
+        Self {
+            ripple,
+            pressed,
+            led_on,
+        }
     }
 }
 
@@ -173,12 +181,17 @@ impl Default for ProgressMerger {
 
 impl ProgressMerger {
     pub fn new() -> Self {
-        Self { last_frac: 0.0, last_hop: usize::MAX }
+        Self {
+            last_frac: 0.0,
+            last_hop: usize::MAX,
+        }
     }
 
     pub fn merge(&mut self, ev: &ProgressEvent) -> Merged {
         let ev_hop = match ev {
-            ProgressEvent::Stage { hop, .. } | ProgressEvent::Transfer { hop, .. } | ProgressEvent::Reconnect { hop, .. } => *hop,
+            ProgressEvent::Stage { hop, .. }
+            | ProgressEvent::Transfer { hop, .. }
+            | ProgressEvent::Reconnect { hop, .. } => *hop,
         };
         if ev_hop != self.last_hop {
             self.last_hop = ev_hop;
@@ -191,7 +204,11 @@ impl ProgressMerger {
                 }
                 (stage_label(name).to_string(), self.last_frac, *hop, *hops)
             }
-            ProgressEvent::Transfer { hop, hops, fraction } => {
+            ProgressEvent::Transfer {
+                hop,
+                hops,
+                fraction,
+            } => {
                 self.last_frac = *fraction;
                 ("writing firmware".to_string(), *fraction, *hop, *hops)
             }
@@ -201,13 +218,21 @@ impl ProgressMerger {
             }
         };
         let hops = hops.max(1);
-        Merged { stage, fraction: (hop as f64 + frac) / hops as f64, hop: hop + 1, hops }
+        Merged {
+            stage,
+            fraction: (hop as f64 + frac) / hops as f64,
+            hop: hop + 1,
+            hops,
+        }
     }
 }
 
 pub fn is_outdated(device_version: &str) -> bool {
     let norm = normalize_semver(device_version);
-    match (FirmwareVersion::parse(&norm), FirmwareVersion::parse(MANDATORY_MIN_VERSION)) {
+    match (
+        FirmwareVersion::parse(&norm),
+        FirmwareVersion::parse(MANDATORY_MIN_VERSION),
+    ) {
         (Some(v), Some(min)) => v < min,
         _ => false,
     }
@@ -243,9 +268,17 @@ impl Level {
 }
 
 pub fn classify(line: &str) -> Level {
-    if line.contains(" ERROR ") || line.contains("ERROR:") || line.contains("[ERROR]") || line.contains(" panicked") {
+    if line.contains(" ERROR ")
+        || line.contains("ERROR:")
+        || line.contains("[ERROR]")
+        || line.contains(" panicked")
+    {
         Level::Error
-    } else if line.contains(" WARN ") || line.contains("WARN:") || line.contains("[WARN]") || line.contains("log lines dropped") {
+    } else if line.contains(" WARN ")
+        || line.contains("WARN:")
+        || line.contains("[WARN]")
+        || line.contains("log lines dropped")
+    {
         Level::Warn
     } else if line.contains(" DEBUG ") || line.contains(" TRACE ") {
         Level::Dim
@@ -298,7 +331,9 @@ impl Snapshot {
     }
 
     pub fn fingerprints(&self) -> usize {
-        self.fp.map(|bitmap| FpSlots { bitmap }.auth_count()).unwrap_or(0)
+        self.fp
+            .map(|bitmap| FpSlots { bitmap }.auth_count())
+            .unwrap_or(0)
     }
 
     pub fn complete(&self, step: Step) -> bool {
@@ -356,7 +391,9 @@ pub fn bluetooth_settings_candidates(desktop: &str) -> Vec<Vec<&'static str>> {
 }
 
 fn on_path(bin: &str) -> bool {
-    let Some(path) = std::env::var_os("PATH") else { return false };
+    let Some(path) = std::env::var_os("PATH") else {
+        return false;
+    };
     std::env::split_paths(&path).any(|p| p.join(bin).is_file())
 }
 
@@ -384,11 +421,20 @@ mod tests {
     use immurok_client::fwupdate::ProgressEvent as PE;
 
     fn slots(slot1: bool, slot2: bool, active: u8) -> HostSlots {
-        HostSlots { supported: true, slot1, slot2, active, mine: None }
+        HostSlots {
+            supported: true,
+            slot1,
+            slot2,
+            active,
+            mine: None,
+        }
     }
 
     fn snap() -> Snapshot {
-        Snapshot { daemon_ok: true, ..Snapshot::default() }
+        Snapshot {
+            daemon_ok: true,
+            ..Snapshot::default()
+        }
     }
 
     #[test]
@@ -401,8 +447,16 @@ mod tests {
         for i in 0..200 {
             let t = f64::from(i) * 0.037;
             let p = Phases::at(t, true);
-            assert!((0.0..=1.0).contains(&p.ripple), "ripple {} at {t}", p.ripple);
-            assert!((-1e-9..=1.0 + 1e-9).contains(&p.pressed), "pressed {} at {t}", p.pressed);
+            assert!(
+                (0.0..=1.0).contains(&p.ripple),
+                "ripple {} at {t}",
+                p.ripple
+            );
+            assert!(
+                (-1e-9..=1.0 + 1e-9).contains(&p.pressed),
+                "pressed {} at {t}",
+                p.pressed
+            );
         }
     }
 
@@ -416,9 +470,17 @@ mod tests {
 
     #[test]
     fn markup_states_verdict() {
-        let short = conn_params_markup(&ConnParams { interval: 24, latency: 0, timeout: 42 });
+        let short = conn_params_markup(&ConnParams {
+            interval: 24,
+            latency: 0,
+            timeout: 42,
+        });
         assert!(short.contains("420 ms") && short.contains("Too short"));
-        let fine = conn_params_markup(&ConnParams { interval: 48, latency: 20, timeout: 600 });
+        let fine = conn_params_markup(&ConnParams {
+            interval: 48,
+            latency: 20,
+            timeout: 600,
+        });
         assert!(fine.contains("6000 ms") && fine.contains("Long enough"));
     }
 
@@ -479,14 +541,25 @@ mod tests {
 
     #[test]
     fn needs_reset_is_explained() {
-        let t = failure_text("device still has fingerprints; factory reset before re-pair", false);
+        let t = failure_text(
+            "device still has fingerprints; factory reset before re-pair",
+            false,
+        );
         assert!(t.contains("factory reset"));
     }
 
     #[test]
     fn short_supervision_timeout_advises_reconnect() {
-        let short = ConnParams { interval: 24, latency: 0, timeout: 200 };
-        let t = failure_dialog_text("pair timeout: button not pressed within 30s", false, Some(&short));
+        let short = ConnParams {
+            interval: 24,
+            latency: 0,
+            timeout: 200,
+        };
+        let t = failure_dialog_text(
+            "pair timeout: button not pressed within 30s",
+            false,
+            Some(&short),
+        );
         assert!(t.starts_with("Linking timed out"));
         assert!(t.contains("supervision timeout 2000 ms"));
         assert!(t.contains("below the 3000 ms") && t.contains("Disconnect the device"));
@@ -494,7 +567,11 @@ mod tests {
 
     #[test]
     fn adequate_params_are_ruled_out_as_cause() {
-        let fine = ConnParams { interval: 48, latency: 20, timeout: 600 };
+        let fine = ConnParams {
+            interval: 48,
+            latency: 20,
+            timeout: 600,
+        };
         let t = conn_params_text(Some(&fine)).unwrap();
         assert!(t.contains("supervision timeout 6000 ms") && t.contains("not the cause"));
         assert!(!t.contains("Disconnect"));
@@ -509,18 +586,39 @@ mod tests {
 
     #[test]
     fn unknown_errors_pass_through_friendly() {
-        assert_eq!(failure_text("ERROR:NOT_CONNECTED", false), "The device is not connected over Bluetooth.");
-        assert!(failure_text("PAIR_INIT bad response: 00", false).contains("PAIR_INIT bad response"));
+        assert_eq!(
+            failure_text("ERROR:NOT_CONNECTED", false),
+            "The device is not connected over Bluetooth."
+        );
+        assert!(
+            failure_text("PAIR_INIT bad response: 00", false).contains("PAIR_INIT bad response")
+        );
     }
 
     #[test]
     fn stage_events_never_regress_within_a_hop() {
         let mut m = ProgressMerger::new();
-        assert_eq!(m.merge(&PE::Stage { hop: 0, hops: 1, name: "erase" }).fraction, 0.0);
-        let w = m.merge(&PE::Transfer { hop: 0, hops: 1, fraction: 0.6 });
+        assert_eq!(
+            m.merge(&PE::Stage {
+                hop: 0,
+                hops: 1,
+                name: "erase"
+            })
+            .fraction,
+            0.0
+        );
+        let w = m.merge(&PE::Transfer {
+            hop: 0,
+            hops: 1,
+            fraction: 0.6,
+        });
         assert!((w.fraction - 0.6).abs() < 1e-9);
         assert_eq!(w.stage, "writing firmware");
-        let s = m.merge(&PE::Stage { hop: 0, hops: 1, name: "end" });
+        let s = m.merge(&PE::Stage {
+            hop: 0,
+            hops: 1,
+            name: "end",
+        });
         assert!((s.fraction - 0.6).abs() < 1e-9);
         assert_eq!(s.stage, "verifying + rebooting");
     }
@@ -528,8 +626,20 @@ mod tests {
     #[test]
     fn retry_resets_and_reconnect_fills() {
         let mut m = ProgressMerger::new();
-        m.merge(&PE::Transfer { hop: 0, hops: 1, fraction: 0.9 });
-        assert_eq!(m.merge(&PE::Stage { hop: 0, hops: 1, name: "retry" }).fraction, 0.0);
+        m.merge(&PE::Transfer {
+            hop: 0,
+            hops: 1,
+            fraction: 0.9,
+        });
+        assert_eq!(
+            m.merge(&PE::Stage {
+                hop: 0,
+                hops: 1,
+                name: "retry"
+            })
+            .fraction,
+            0.0
+        );
         let r = m.merge(&PE::Reconnect { hop: 0, hops: 1 });
         assert_eq!(r.fraction, 1.0);
         assert_eq!(r.stage, "waiting for device reboot");
@@ -538,20 +648,35 @@ mod tests {
     #[test]
     fn two_hops_merge_and_display_one_based() {
         let mut m = ProgressMerger::new();
-        let a = m.merge(&PE::Transfer { hop: 0, hops: 2, fraction: 1.0 });
+        let a = m.merge(&PE::Transfer {
+            hop: 0,
+            hops: 2,
+            fraction: 1.0,
+        });
         assert!((a.fraction - 0.5).abs() < 1e-9);
         assert_eq!((a.hop, a.hops), (1, 2));
-        let b = m.merge(&PE::Stage { hop: 1, hops: 2, name: "info" });
+        let b = m.merge(&PE::Stage {
+            hop: 1,
+            hops: 2,
+            name: "info",
+        });
         assert!((b.fraction - 0.5).abs() < 1e-9);
         assert_eq!(b.hop, 2);
-        let c = m.merge(&PE::Transfer { hop: 1, hops: 2, fraction: 0.5 });
+        let c = m.merge(&PE::Transfer {
+            hop: 1,
+            hops: 2,
+            fraction: 0.5,
+        });
         assert!((c.fraction - 0.75).abs() < 1e-9);
     }
 
     #[test]
     fn plan_text() {
         assert_eq!(plan_label(1, false, None), "Plan: direct (1 hop)");
-        assert_eq!(plan_label(2, false, Some(("1.6.4", "1.8.0"))), "Plan: 2 hops (bridge 1.6.4 → 1.8.0)");
+        assert_eq!(
+            plan_label(2, false, Some(("1.6.4", "1.8.0"))),
+            "Plan: 2 hops (bridge 1.6.4 → 1.8.0)"
+        );
         assert_eq!(plan_label(1, true, None), "Plan: resume interrupted update");
     }
 
@@ -581,7 +706,10 @@ mod tests {
         assert_eq!(classify("thread 'main' panicked at"), Level::Error);
         assert_eq!(classify("2026 WARN  slow"), Level::Warn);
         assert_eq!(classify("[WARN] y"), Level::Warn);
-        assert_eq!(classify("… 12 log lines dropped (viewer too slow)"), Level::Warn);
+        assert_eq!(
+            classify("… 12 log lines dropped (viewer too slow)"),
+            Level::Warn
+        );
         assert_eq!(classify("2026 DEBUG poll"), Level::Dim);
         assert_eq!(classify("2026 TRACE poll"), Level::Dim);
         assert_eq!(classify("2026 INFO ok"), Level::Plain);
@@ -597,7 +725,16 @@ mod tests {
 
     #[test]
     fn install_step_only_when_something_is_wrong() {
-        assert_eq!(snap().steps(), [Step::Welcome, Step::Bluetooth, Step::Link, Step::Fingerprint, Step::Finish]);
+        assert_eq!(
+            snap().steps(),
+            [
+                Step::Welcome,
+                Step::Bluetooth,
+                Step::Link,
+                Step::Fingerprint,
+                Step::Finish
+            ]
+        );
         let mut s = snap();
         s.pam_to_repair = vec!["sudo".into()];
         assert_eq!(s.steps()[1], Step::Install);
@@ -667,8 +804,17 @@ mod tests {
     #[test]
     fn bluetooth_settings_prefers_the_running_desktop() {
         assert_eq!(bluetooth_settings_candidates("KDE")[0][0], "systemsettings");
-        assert_eq!(bluetooth_settings_candidates("GNOME")[0][0], "gnome-control-center");
-        assert_eq!(bluetooth_settings_candidates("ubuntu:GNOME")[0][0], "gnome-control-center");
-        assert_eq!(bluetooth_settings_candidates("sway")[0][0], "blueman-manager");
+        assert_eq!(
+            bluetooth_settings_candidates("GNOME")[0][0],
+            "gnome-control-center"
+        );
+        assert_eq!(
+            bluetooth_settings_candidates("ubuntu:GNOME")[0][0],
+            "gnome-control-center"
+        );
+        assert_eq!(
+            bluetooth_settings_candidates("sway")[0][0],
+            "blueman-manager"
+        );
     }
 }

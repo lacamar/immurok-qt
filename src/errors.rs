@@ -36,10 +36,10 @@ pub fn friendly(raw: &str) -> String {
         return m.to_string();
     }
     for w in WRAPPERS {
-        if let Some(inner) = raw.strip_prefix(w) {
-            if let Some(m) = map(inner) {
-                return m.to_string();
-            }
+        if let Some(inner) = raw.strip_prefix(w)
+            && let Some(m) = map(inner)
+        {
+            return m.to_string();
         }
     }
     raw.to_string()
@@ -68,52 +68,96 @@ mod tests {
 
     #[test]
     fn gate_outcomes() {
-        assert_eq!(friendly("ERROR:OTP_FAILED:FP-gate timeout"), "Timed out waiting for a fingerprint touch.");
-        assert_eq!(friendly("ERROR:READ_FAILED:FP-gate timeout"), "Timed out waiting for a fingerprint touch.");
-        assert_eq!(friendly("ERROR:DELETE_FAILED:FP-gate timeout"), "Timed out waiting for a fingerprint touch.");
+        assert_eq!(
+            friendly("ERROR:OTP_FAILED:FP-gate timeout"),
+            "Timed out waiting for a fingerprint touch."
+        );
+        assert_eq!(
+            friendly("ERROR:READ_FAILED:FP-gate timeout"),
+            "Timed out waiting for a fingerprint touch."
+        );
+        assert_eq!(
+            friendly("ERROR:DELETE_FAILED:FP-gate timeout"),
+            "Timed out waiting for a fingerprint touch."
+        );
         assert_eq!(
             friendly("Read failed: Resource temporarily unavailable (os error 11)"),
             "Timed out waiting for a fingerprint touch."
         );
-        assert_eq!(friendly("ERROR:ENROLL_FAILED:FP-gate cancelled"), "Cancelled");
-        assert_eq!(friendly("ERROR:SLOT_CLEAR_FAILED:FP-gate failed: 0x21"), "Fingerprint didn't match after multiple attempts.");
-        assert_eq!(friendly("ERROR:OTP_FAILED:FP-gate failed"), "Fingerprint didn't match after multiple attempts.");
+        assert_eq!(
+            friendly("ERROR:ENROLL_FAILED:FP-gate cancelled"),
+            "Cancelled"
+        );
+        assert_eq!(
+            friendly("ERROR:SLOT_CLEAR_FAILED:FP-gate failed: 0x21"),
+            "Fingerprint didn't match after multiple attempts."
+        );
+        assert_eq!(
+            friendly("ERROR:OTP_FAILED:FP-gate failed"),
+            "Fingerprint didn't match after multiple attempts."
+        );
     }
 
     #[test]
     fn plain_codes() {
         assert_eq!(friendly("ERROR:BUSY"), "Device busy, try again");
         assert_eq!(friendly("ERROR:NOT_CONNECTED"), "Device not connected");
-        assert_eq!(friendly("ERROR:NOT_VERIFIED"), "Device not verified with this computer");
+        assert_eq!(
+            friendly("ERROR:NOT_VERIFIED"),
+            "Device not verified with this computer"
+        );
         assert_eq!(friendly("ERROR:INVALID_SLOT"), "Invalid slot");
-        assert_eq!(friendly("ERROR:DUAL_HOST_UNSUPPORTED"), "This firmware does not support two hosts");
-        assert_eq!(friendly("ERROR:SLOT_CLEAR_REFUSED"), "The device refused to clear the slot");
+        assert_eq!(
+            friendly("ERROR:DUAL_HOST_UNSUPPORTED"),
+            "This firmware does not support two hosts"
+        );
+        assert_eq!(
+            friendly("ERROR:SLOT_CLEAR_REFUSED"),
+            "The device refused to clear the slot"
+        );
     }
 
     #[test]
     fn unknown_passes_through_with_wrapper() {
         assert_eq!(friendly("ERROR:OTP_FAILED:0x21"), "ERROR:OTP_FAILED:0x21");
-        assert_eq!(friendly("ERROR:ENROLL_FAILED:0x28"), "ERROR:ENROLL_FAILED:0x28");
+        assert_eq!(
+            friendly("ERROR:ENROLL_FAILED:0x28"),
+            "ERROR:ENROLL_FAILED:0x28"
+        );
     }
 
     #[test]
     fn firmware_errors() {
         use immurok_client::fwupdate::error::FwUpdateError as E;
-        assert_eq!(fw_friendly(&E::LowBattery), "Battery below 30 % — charge the device first");
+        assert_eq!(
+            fw_friendly(&E::LowBattery),
+            "Battery below 30 % — charge the device first"
+        );
         assert_eq!(
             fw_friendly(&E::ReconnectTimeout("x".into())),
             "Device did not come back after the update; power-cycle it and check again"
         );
-        assert_eq!(fw_friendly(&E::ManifestFetch("dns".into())), "Could not reach the update server");
-        assert_eq!(fw_friendly(&E::Download("404".into())), "Could not reach the update server");
-        assert_eq!(fw_friendly(&E::ManifestSchema("bad".into())), "Update server returned an invalid manifest");
+        assert_eq!(
+            fw_friendly(&E::ManifestFetch("dns".into())),
+            "Could not reach the update server"
+        );
+        assert_eq!(
+            fw_friendly(&E::Download("404".into())),
+            "Could not reach the update server"
+        );
+        assert_eq!(
+            fw_friendly(&E::ManifestSchema("bad".into())),
+            "Update server returned an invalid manifest"
+        );
         assert!(fw_friendly(&E::Sha256Mismatch).starts_with("Firmware package rejected: "));
         assert!(fw_friendly(&E::SignatureRejected).starts_with("Firmware package rejected: "));
-        assert_eq!(fw_friendly(&E::Preflight("device not connected".into())), "Device not connected");
+        assert_eq!(
+            fw_friendly(&E::Preflight("device not connected".into())),
+            "Device not connected"
+        );
         assert_eq!(
             fw_friendly(&E::Preflight("bad target version 'x'".into())),
             E::Preflight("bad target version 'x'".into()).to_string()
         );
     }
 }
-

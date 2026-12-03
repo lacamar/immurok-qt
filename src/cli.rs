@@ -55,7 +55,10 @@ mod tests {
 
     #[test]
     fn quick_fill_flag() {
-        assert_eq!(parse_launch(&v(&["immurok-gui", "--quick-fill"])), Launch::QuickFill);
+        assert_eq!(
+            parse_launch(&v(&["immurok-gui", "--quick-fill"])),
+            Launch::QuickFill
+        );
     }
 
     #[test]
@@ -65,7 +68,10 @@ mod tests {
 
     #[test]
     fn service_flag() {
-        assert_eq!(parse_launch(&v(&["immurok-gui", "--gapplication-service"])), Launch::Service);
+        assert_eq!(
+            parse_launch(&v(&["immurok-gui", "--gapplication-service"])),
+            Launch::Service
+        );
     }
 
     #[test]
@@ -78,7 +84,14 @@ mod tests {
 
     #[test]
     fn auth_args_agent_mode() {
-        let a = parse_auth_args(&v(&["d", "--agent", "--command", "sudo ls", "--timeout", "12"]));
+        let a = parse_auth_args(&v(&[
+            "d",
+            "--agent",
+            "--command",
+            "sudo ls",
+            "--timeout",
+            "12",
+        ]));
         assert_eq!(a["agent"], true);
         assert_eq!(a["command"], "sudo ls");
         assert_eq!(a["timeout"], 12);
@@ -95,9 +108,12 @@ mod tests {
     #[test]
     fn quick_fill_wins_over_service() {
         assert_eq!(
-            parse_launch(&v(&["immurok-gui", "--gapplication-service", "--quick-fill"])),
+            parse_launch(&v(&[
+                "immurok-gui",
+                "--gapplication-service",
+                "--quick-fill"
+            ])),
             Launch::QuickFill
         );
     }
 }
-

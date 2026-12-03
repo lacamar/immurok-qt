@@ -28,7 +28,12 @@ impl Application {
         push_action("show");
     }
 
-    fn activate_action(&self, name: String, _parameter: Vec<OwnedValue>, _platform_data: HashMap<String, OwnedValue>) {
+    fn activate_action(
+        &self,
+        name: String,
+        _parameter: Vec<OwnedValue>,
+        _platform_data: HashMap<String, OwnedValue>,
+    ) {
         if ACTIONS.contains(&name.as_str()) {
             push_action(&name);
         }
@@ -43,14 +48,24 @@ impl Actions {
         ACTIONS.iter().map(|a| a.to_string()).collect()
     }
 
-    fn activate(&self, name: String, _parameter: Vec<OwnedValue>, _platform_data: HashMap<String, OwnedValue>) {
+    fn activate(
+        &self,
+        name: String,
+        _parameter: Vec<OwnedValue>,
+        _platform_data: HashMap<String, OwnedValue>,
+    ) {
         if ACTIONS.contains(&name.as_str()) {
             push_action(&name);
         }
     }
 }
 
-fn call_app(conn: &Connection, interface: &str, method: &str, action: Option<&str>) -> zbus::Result<()> {
+fn call_app(
+    conn: &Connection,
+    interface: &str,
+    method: &str,
+    action: Option<&str>,
+) -> zbus::Result<()> {
     let platform: HashMap<&str, Value> = HashMap::new();
     match action {
         Some(name) => conn.call_method(
@@ -60,7 +75,13 @@ fn call_app(conn: &Connection, interface: &str, method: &str, action: Option<&st
             method,
             &(name, Vec::<Value>::new(), platform),
         ),
-        None => conn.call_method(Some(APP_ID), OBJECT_PATH, Some(interface), method, &(platform,)),
+        None => conn.call_method(
+            Some(APP_ID),
+            OBJECT_PATH,
+            Some(interface),
+            method,
+            &(platform,),
+        ),
     }
     .map(|_| ())
 }
@@ -68,8 +89,18 @@ fn call_app(conn: &Connection, interface: &str, method: &str, action: Option<&st
 fn forward(conn: &Connection, launch: Launch) {
     let result = match launch {
         Launch::Main => call_app(conn, "org.freedesktop.Application", "Activate", None),
-        Launch::QuickFill => call_app(conn, "org.freedesktop.Application", "ActivateAction", Some("quick-fill")),
-        Launch::Setup => call_app(conn, "org.freedesktop.Application", "ActivateAction", Some("setup")),
+        Launch::QuickFill => call_app(
+            conn,
+            "org.freedesktop.Application",
+            "ActivateAction",
+            Some("quick-fill"),
+        ),
+        Launch::Setup => call_app(
+            conn,
+            "org.freedesktop.Application",
+            "ActivateAction",
+            Some("setup"),
+        ),
         Launch::Service => Ok(()),
     };
     if let Err(e) = result {
@@ -88,17 +119,29 @@ fn dbus_call(conn: &Connection, method: &str, name: &str) -> zbus::Result<zbus::
 }
 
 fn retire_stale_primary(conn: &Connection) {
-    let Ok(reply) = dbus_call(conn, "GetConnectionUnixProcessID", APP_ID) else { return };
-    let Ok(pid) = reply.body().deserialize::<u32>() else { return };
+    let Ok(reply) = dbus_call(conn, "GetConnectionUnixProcessID", APP_ID) else {
+        return;
+    };
+    let Ok(pid) = reply.body().deserialize::<u32>() else {
+        return;
+    };
     if pid == std::process::id() {
         return;
     }
-    let Ok(exe) = std::fs::read_link(format!("/proc/{pid}/exe")) else { return };
+    let Ok(exe) = std::fs::read_link(format!("/proc/{pid}/exe")) else {
+        return;
+    };
     if !exe.to_string_lossy().ends_with(" (deleted)") {
         return;
     }
     let has_retire = conn
-        .call_method(Some(APP_ID), OBJECT_PATH, Some("org.gtk.Actions"), "List", &())
+        .call_method(
+            Some(APP_ID),
+            OBJECT_PATH,
+            Some("org.gtk.Actions"),
+            "List",
+            &(),
+        )
         .ok()
         .and_then(|r| r.body().deserialize::<Vec<String>>().ok())
         .is_some_and(|names| names.iter().any(|n| n == "retire"));
@@ -109,17 +152,26 @@ fn retire_stale_primary(conn: &Connection) {
         );
         return;
     }
-    eprintln!("immurok-gui: resident instance (pid {pid}) runs a replaced binary; asking it to exit");
-    let _ = call_app(conn, "org.freedesktop.Application", "ActivateAction", Some("retire"));
+    eprintln!(
+        "immurok-gui: resident instance (pid {pid}) runs a replaced binary; asking it to exit"
+    );
+    let _ = call_app(
+        conn,
+        "org.freedesktop.Application",
+        "ActivateAction",
+        Some("retire"),
+    );
     for _ in 0..30 {
-        if let Ok(r) = dbus_call(conn, "NameHasOwner", APP_ID) {
-            if r.body().deserialize::<bool>() == Ok(false) {
-                return;
-            }
+        if let Ok(r) = dbus_call(conn, "NameHasOwner", APP_ID)
+            && r.body().deserialize::<bool>() == Ok(false)
+        {
+            return;
         }
         std::thread::sleep(Duration::from_millis(100));
     }
-    eprintln!("immurok-gui: resident instance did not exit (firmware update running?); using it as is");
+    eprintln!(
+        "immurok-gui: resident instance did not exit (firmware update running?); using it as is"
+    );
 }
 
 pub fn claim_or_forward(launch: Launch) -> bool {

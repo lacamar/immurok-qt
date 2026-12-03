@@ -13,11 +13,19 @@ extern "C" fn on_term(_: libc::c_int) {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
     backend::set_auth_args(parse_auth_args(&args));
-    unsafe { libc::signal(libc::SIGTERM, on_term as extern "C" fn(libc::c_int) as libc::sighandler_t) };
+    unsafe {
+        libc::signal(
+            libc::SIGTERM,
+            on_term as extern "C" fn(libc::c_int) as libc::sighandler_t,
+        )
+    };
 
     let mut app = QGuiApplication::new();
     shim_use_fusion_style();
-    shim_configure_app(&QString::from("com.immurok.auth-dialog"), &QString::from(":/qt/qml/com/immurok/settings/data/com.immurok.Settings.png"));
+    shim_configure_app(
+        &QString::from("com.immurok.auth-dialog"),
+        &QString::from(":/qt/qml/com/immurok/settings/data/com.immurok.Settings.png"),
+    );
     let mut engine = QQmlApplicationEngine::new();
     if let Some(engine) = engine.as_mut() {
         engine.load(&QUrl::from(format!("{QML_ROOT}/AuthDialog.qml").as_str()));

@@ -9,7 +9,8 @@ use immurok_qt::{QML_ROOT, backend, dbus};
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
     let launch = parse_launch(&args);
-    let skip_bus = std::env::var_os("IMMUROK_QT_GRAB").is_some() || std::env::var_os("IMMUROK_QT_NO_DBUS").is_some();
+    let skip_bus = std::env::var_os("IMMUROK_QT_GRAB").is_some()
+        || std::env::var_os("IMMUROK_QT_NO_DBUS").is_some();
     if !skip_bus && !dbus::claim_or_forward(launch) {
         return ExitCode::SUCCESS;
     }
@@ -23,7 +24,10 @@ fn main() -> ExitCode {
 
     let mut app = QGuiApplication::new();
     shim_use_fusion_style();
-    shim_configure_app(&QString::from("com.immurok.Settings"), &QString::from(":/qt/qml/com/immurok/settings/data/com.immurok.Settings.png"));
+    shim_configure_app(
+        &QString::from("com.immurok.Settings"),
+        &QString::from(":/qt/qml/com/immurok/settings/data/com.immurok.Settings.png"),
+    );
     let mut engine = QQmlApplicationEngine::new();
     if let Some(engine) = engine.as_mut() {
         engine.load(&QUrl::from(format!("{QML_ROOT}/Main.qml").as_str()));

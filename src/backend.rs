@@ -1,6 +1,6 @@
 use core::pin::Pin;
-use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
 use cxx_qt::{CxxQtThread, Threading};
 use cxx_qt_lib::QString;
@@ -110,7 +110,8 @@ impl qobject::Backend {
             let emit_handle = handle.clone();
             let emit = move |v: Value| {
                 let payload = v.to_string();
-                let _ = emit_handle.queue(move |backend| backend.streamed(id, &QString::from(payload.as_str())));
+                let _ = emit_handle
+                    .queue(move |backend| backend.streamed(id, &QString::from(payload.as_str())));
             };
             let outcome = ops::run_stream(&kind, &args, &ctl, &emit);
             ops::unregister(id);
@@ -145,15 +146,37 @@ fn gui_view(s: &settings_store::GuiSettings) -> Value {
 }
 
 fn save_error(s: &settings_store::GuiSettings) -> Value {
-    settings_store::save(s).err().map(Value::from).unwrap_or(Value::Null)
+    settings_store::save(s)
+        .err()
+        .map(Value::from)
+        .unwrap_or(Value::Null)
 }
 
 fn wizard_derive(args: &Value) -> Value {
     let snap: Snapshot = serde_json::from_value(args.clone()).unwrap_or_default();
     let steps = snap.steps();
-    let all = [Step::Welcome, Step::Install, Step::Bluetooth, Step::Link, Step::Fingerprint, Step::Finish];
+    let all = [
+        Step::Welcome,
+        Step::Install,
+        Step::Bluetooth,
+        Step::Link,
+        Step::Fingerprint,
+        Step::Finish,
+    ];
     let by_step = |f: &dyn Fn(Step) -> bool| -> Value {
-        all.iter().map(|s| (serde_json::to_value(s).unwrap().as_str().unwrap().to_string(), json!(f(*s)))).collect::<serde_json::Map<_, _>>().into()
+        all.iter()
+            .map(|s| {
+                (
+                    serde_json::to_value(s)
+                        .unwrap()
+                        .as_str()
+                        .unwrap()
+                        .to_string(),
+                    json!(f(*s)),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>()
+            .into()
     };
     json!({
         "steps": steps,
@@ -194,7 +217,12 @@ fn filter_keys(args: &Value) -> Value {
                 .collect()
         })
         .unwrap_or_default();
-    json!(crate::filter::filter_entries(&entries, text(args, "query")).iter().map(|e| e.index).collect::<Vec<_>>())
+    json!(
+        crate::filter::filter_entries(&entries, text(args, "query"))
+            .iter()
+            .map(|e| e.index)
+            .collect::<Vec<_>>()
+    )
 }
 
 fn local_op(op: &str, args: &Value) -> Value {
@@ -231,10 +259,16 @@ fn local_op(op: &str, args: &Value) -> Value {
             }
         }
         "phases" => {
-            let p = crate::logic::Phases::at(args["t"].as_f64().unwrap_or(0.0), args["animated"].as_bool().unwrap_or(false));
+            let p = crate::logic::Phases::at(
+                args["t"].as_f64().unwrap_or(0.0),
+                args["animated"].as_bool().unwrap_or(false),
+            );
             json!({"ripple": p.ripple, "pressed": p.pressed, "led_on": p.led_on})
         }
-        "cache_changed" => json!(crate::logic::cache_may_have_changed(args["previous"].as_bool(), args["now"].as_bool().unwrap_or(false))),
+        "cache_changed" => json!(crate::logic::cache_may_have_changed(
+            args["previous"].as_bool(),
+            args["now"].as_bool().unwrap_or(false)
+        )),
         "filter_keys" => filter_keys(args),
         "version" => json!(env!("CARGO_PKG_VERSION")),
         "log" => {
