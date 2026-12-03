@@ -1,8 +1,9 @@
 %global debug_package %{nil}
+%global _lto_cflags %{nil}
 
 Name:           immurok-qt
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
 License:        Apache-2.0
@@ -59,5 +60,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Wed Dec 02 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.0-2
+- Disable C++ LTO
+
 * Wed Dec 02 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.0-1
 - Initial package
