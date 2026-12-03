@@ -3,7 +3,7 @@
 
 Name:           immurok-qt
 Version:        0.1.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
 License:        Apache-2.0
@@ -21,6 +21,7 @@ BuildRequires:  desktop-file-utils
 
 Requires:       immurok
 Requires:       qt6-qtdeclarative
+Requires:       qt6-qtwayland
 Provides:       immurok-gui = %{version}-%{release}
 Obsoletes:      immurok-gui < 0.9.4-4
 
@@ -61,6 +62,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Wed Dec 02 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.1-2
+- Require qt6-qtwayland
+
 * Wed Dec 02 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.1-1
 - Reject missing slot and index args
 
