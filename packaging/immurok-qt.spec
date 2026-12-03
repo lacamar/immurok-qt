@@ -1,0 +1,63 @@
+%global debug_package %{nil}
+
+Name:           immurok-qt
+Version:        0.1.0
+Release:        1%{?dist}
+Summary:        Qt settings app and auth dialog for the immurok fingerprint key
+
+License:        Apache-2.0
+URL:            https://github.com/lacamar/%{name}
+Source0:        %{name}-%{version}.tar.gz
+
+BuildRequires:  anda-srpm-macros
+BuildRequires:  cargo-rpm-macros
+BuildRequires:  gcc-c++
+BuildRequires:  qt6-qtbase-devel
+BuildRequires:  qt6-qtbase-private-devel
+BuildRequires:  qt6-qtdeclarative-devel
+BuildRequires:  desktop-file-utils
+
+Requires:       immurok
+Requires:       qt6-qtdeclarative
+Provides:       immurok-gui = %{version}-%{release}
+Obsoletes:      immurok-gui < 0.9.4-4
+
+%description
+Qt 6 settings app, setup wizard, quick-fill panel and fingerprint auth dialog
+for the immurok fingerprint key, themed from the noctalia shell palette.
+
+%prep
+%autosetup
+rm -f .cargo/config.toml
+
+%build
+%cargo_prep_online
+%cargo_build
+
+%install
+install -Dm755 target/rpm/immurok-gui target/rpm/immurok-auth-dialog -t %{buildroot}%{_bindir}
+desktop-file-install --dir=%{buildroot}%{_datadir}/applications packaging/com.immurok.Settings.desktop
+install -Dm644 packaging/com.immurok.Settings.service -t %{buildroot}%{_datadir}/dbus-1/services
+install -Dm644 packaging/com.immurok.Settings.autostart.desktop \
+    %{buildroot}%{_sysconfdir}/xdg/autostart/com.immurok.Settings.desktop
+for d in packaging/icons/hicolor/*/apps; do
+    install -Dm644 $d/com.immurok.Settings.png -t %{buildroot}%{_datadir}/icons/hicolor/$(basename $(dirname $d))/apps
+done
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.desktop
+%cargo_test
+
+%files
+%license LICENSE
+%doc README.md
+%{_bindir}/immurok-gui
+%{_bindir}/immurok-auth-dialog
+%{_datadir}/applications/com.immurok.Settings.desktop
+%{_datadir}/dbus-1/services/com.immurok.Settings.service
+%config(noreplace) %{_sysconfdir}/xdg/autostart/com.immurok.Settings.desktop
+%{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
+
+%changelog
+* Wed Dec 02 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.0-1
+- Initial package
