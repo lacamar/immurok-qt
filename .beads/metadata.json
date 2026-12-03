@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "immurok_qt",
+  "project_id": "560a0e8e-7611-4ccc-add8-6477a3641df4"
+}
