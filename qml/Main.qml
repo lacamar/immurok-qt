@@ -1,37 +1,113 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Shapes
 import com.immurok.settings
 
-ApplicationWindow {
-    id: win
-    visible: true
-    width: 480
-    height: 200
-    color: "#223344"
-    onFrameSwapped: log("frame")
-    onSceneGraphError: (e, m) => log("sgerror " + m)
-    function log(t) { Backend.local("log", JSON.stringify({text: t})) }
-    Item { id: body; anchors.fill: parent
-    Column {
-        anchors.centerIn: parent
-        spacing: 8
-        Button { text: "Button" }
-        Label { text: Backend.local("version", "{}") + " " + ThemeSource.colors.length }
-        Shape {
-            width: 24; height: 24
-            ShapePath { fillColor: "red"; PathSvg { path: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" } }
-        }
+QtObject {
+    id: app
+    readonly property bool service: Rpc.local("service") === true
+    readonly property string grabPath: Util.grabPath()
+    property bool firstRunChecked: false
+
+    property MainWindow main: MainWindow {
+        onActionRequested: function(name) { app.handle(name) }
+        onVisibleChanged: app.checkExit()
+        previewMode: app.grabPath !== ""
     }
+    property SetupWizard setup: SetupWizard {
+        onVisibleChanged: app.checkExit()
+        previewMode: app.grabPath !== ""
     }
-    Rectangle { id: tick; width: 1; height: 1; color: "transparent"; x: 0 }
-    Timer { interval: 40; repeat: true; running: true; onTriggered: tick.x = (tick.x + 1) % 3 }
-    Timer {
-        interval: 600; running: true
+    property QuickFill quick: QuickFill {
+        onVisibleChanged: app.checkExit()
+        onHoldEnded: app.checkExit()
+        previewMode: app.grabPath !== ""
+    }
+
+    function present(window) {
+        window.visible = true
+        window.raise()
+        window.requestActivate()
+    }
+
+    function showMain() {
+        present(main)
+        if (firstRunChecked || grabPath !== "") return
+        firstRunChecked = true
+        if (Rpc.local("gui_get").setup_completed === false) setup.begin("")
+    }
+
+    function closeAll() {
+        for (const w of [main, setup, quick]) w.close()
+    }
+
+    function checkExit() {
+        if (service || grabPath !== "") return
+        if (!main.visible && !setup.visible && !quick.visible && !quick.holding) Qt.quit()
+    }
+
+    function quit() {
+        if (Rpc.local("fw_updating") || service) closeAll()
+        else Qt.quit()
+    }
+
+    function retire() {
+        if (Rpc.local("fw_updating")) return
+        Qt.quit()
+    }
+
+    function handle(action) {
+        if (action === "show") showMain()
+        else if (action === "setup") setup.begin("")
+        else if (action === "quick-fill") quick.open()
+        else if (action === "quit") quit()
+        else if (action === "retire") retire()
+    }
+
+    function drain() {
+        for (const action of JSON.parse(Backend.pending())) handle(action)
+    }
+
+    property Connections wire: Connections {
+        target: Backend
+        function onActivation() { app.drain() }
+    }
+
+    function sceneWindow(scene) {
+        const pages = { device: 0, features: 1, keys: 2, fingerprints: 3, pam: 4, logs: 5 }
+        if (scene in pages) { main.pageIndex = pages[scene]; present(main); return { win: main, wait: 2600 } }
+        if (scene.startsWith("setup-")) { setup.begin(scene.slice(6)); return { win: setup, wait: 2200 } }
+        present(main)
+        if (scene === "confirm") main.confirmDialog.ask("Delete OTP \"example\"?", "This requires a touch on the device and cannot be undone.", "Delete", null, true)
+        else if (scene === "gate") main.gateDialog.preview("Test Fingerprint", "Touch the sensor with an enrolled finger")
+        else if (scene === "enroll-gate") main.enrollDialog.preview("gate")
+        else if (scene === "enroll-guide") main.enrollDialog.preview("guide")
+        else if (scene === "enroll-failed") main.enrollDialog.preview("failed")
+        else if (scene === "keyadd-otp") main.keyAddDialog.ask("otp", null)
+        else if (scene === "keyadd-api") main.keyAddDialog.ask("api", null)
+        else if (scene === "keyadd-ssh") main.keyAddDialog.ask("ssh", null)
+        else if (scene === "link-first") main.linkDialog.preview(false, "WAIT_BUTTON", "")
+        else if (scene === "link-second") main.linkDialog.preview(true, "WAIT_FP", "")
+        else if (scene === "link-ecdh") main.linkDialog.preview(true, "ECDH", "")
+        else if (scene === "link-failed") main.linkDialog.preview(false, "FAILED", "Linking timed out: the device button was not pressed within 30 seconds. Please try again.")
+        else if (scene === "toast") main.toast("Public key copied")
+        else if (scene === "quickfill") { quick.open(); return { win: quick, wait: 1500 } }
+        return { win: main, wait: 900 }
+    }
+
+    property Timer grabber: Timer {
+        interval: 500
+        running: app.grabPath !== ""
         onTriggered: {
-            win.log("grab start");
-            var ok = body.grabToImage(function(r) { win.log("saved " + r.saveToFile("/tmp/claude-1000/-home-lm--local-src/8b766ec0-1905-46a8-ad63-de85179f9138/scratchpad/g/t.png")); Qt.exit(0) });
-            win.log("grabToImage returned " + ok + " size " + body.width + "x" + body.height)
+            const target = app.sceneWindow(Util.grabScene())
+            settle.target = target.win
+            settle.interval = target.wait
+            settle.start()
         }
     }
+
+    property Timer settle: Timer {
+        property var target
+        onTriggered: target.saveGrab(app.grabPath, function(ok) { Qt.exit(ok ? 0 : 3) })
+    }
+
+    Component.onCompleted: drain()
 }

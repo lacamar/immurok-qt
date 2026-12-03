@@ -177,6 +177,26 @@ fn otpauth_parse(args: &Value) -> Value {
     }
 }
 
+fn filter_keys(args: &Value) -> Value {
+    use immurok_client::keys::{KeyCategory, KeyEntry};
+    let entries: Vec<KeyEntry> = args["entries"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .enumerate()
+                .map(|(i, e)| KeyEntry {
+                    index: i as u8,
+                    category: KeyCategory::Otp,
+                    name: text(e, "name").to_string(),
+                    service: text(e, "service").to_string(),
+                    ssh_pubkey_b64: String::new(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    json!(crate::filter::filter_entries(&entries, text(args, "query")).iter().map(|e| e.index).collect::<Vec<_>>())
+}
+
 fn local_op(op: &str, args: &Value) -> Value {
     match op {
         "friendly" => json!(friendly(text(args, "raw"))),
@@ -210,6 +230,12 @@ fn local_op(op: &str, args: &Value) -> Value {
                 Value::Null
             }
         }
+        "phases" => {
+            let p = crate::logic::Phases::at(args["t"].as_f64().unwrap_or(0.0), args["animated"].as_bool().unwrap_or(false));
+            json!({"ripple": p.ripple, "pressed": p.pressed, "led_on": p.led_on})
+        }
+        "cache_changed" => json!(crate::logic::cache_may_have_changed(args["previous"].as_bool(), args["now"].as_bool().unwrap_or(false))),
+        "filter_keys" => filter_keys(args),
         "version" => json!(env!("CARGO_PKG_VERSION")),
         "log" => {
             eprintln!("immurok-qt: {}", text(args, "text"));

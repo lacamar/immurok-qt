@@ -1,0 +1,87 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+PageScroll {
+    id: page
+    property var win
+    property bool active: false
+    property bool busy: false
+    property bool loadedOnce: false
+    property var snapshot: null
+
+    function load() {
+        if (busy) return
+        busy = true
+        Rpc.call("pam_snapshot", {}, function(ok, value) {
+            busy = false
+            if (ok) snapshot = value
+        })
+    }
+
+    onActiveChanged: if (active && !loadedOnce) { loadedOnce = true; load() }
+
+    function run(action, services) {
+        if (busy) return
+        busy = true
+        Rpc.call("pam_run", { action: action, services: services }, function(ok, value) {
+            busy = false
+            if (ok) {
+                for (const t of value.toasts) win.toast(t)
+                if (value.dialog) win.notice(value.dialog.title, value.dialog.body)
+            }
+            load()
+        })
+    }
+
+    function installed(service) {
+        if (snapshot === null) return null
+        const s = snapshot.services.find(function(x) { return x.service === service })
+        return s ? s.installed : null
+    }
+
+    Group {
+        title: "Daemon"
+        SettingRow {
+            title: "Isolation"
+            subtitle: page.snapshot === null ? "Checking…"
+                : page.snapshot.isolated === true ? "Isolated daemon — running as its own system user"
+                : page.snapshot.isolated === false ? "NOT isolated — the daemon runs as your user; any of your processes can pass sudo. Run `make install`."
+                : "Isolation unknown — daemon not reachable"
+            subtitleTone: page.snapshot === null ? Theme.dim
+                : page.snapshot.isolated === true ? Theme.success
+                : page.snapshot.isolated === false ? Theme.error : Theme.dim
+        }
+    }
+
+    Group {
+        title: "PAM services"
+        description: "Installing or removing needs administrator authorization — polkit will prompt."
+        headerActions: [
+            Btn {
+                visible: page.snapshot !== null && page.snapshot.to_repair.length > 0
+                text: "Repair"
+                kind: "accent"
+                enabled: !page.busy
+                onClicked: page.run("add", page.snapshot.to_repair)
+            },
+            Btn { kind: "flat"; iconName: "refresh"; implicitWidth: 34; enabled: !page.busy; onClicked: page.load() }
+        ]
+
+        Repeater {
+            model: page.snapshot === null ? [] : page.snapshot.services
+            SettingRow {
+                id: row
+                required property var modelData
+                title: modelData.label
+                subtitle: modelData.path
+                Txt { text: row.modelData.installed ? "Installed" : "Not installed"; dim: true }
+                Btn {
+                    text: row.modelData.installed ? "Remove" : "Install"
+                    enabled: !page.busy
+                    onClicked: page.run(row.modelData.installed ? "remove" : "add", [row.modelData.service])
+                }
+            }
+        }
+    }
+}
