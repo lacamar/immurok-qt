@@ -19,6 +19,15 @@ pub enum OutputChoice {
     Wtype,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum ThemeMode {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GuiSettings {
@@ -27,6 +36,7 @@ pub struct GuiSettings {
     pub x11_hotkey: String,
     pub fingerprint_names: BTreeMap<u8, String>,
     pub setup_completed: bool,
+    pub theme: ThemeMode,
 }
 
 impl Default for GuiSettings {
@@ -37,6 +47,7 @@ impl Default for GuiSettings {
             x11_hotkey: "ctrl+backslash".into(),
             fingerprint_names: BTreeMap::new(),
             setup_completed: false,
+            theme: ThemeMode::System,
         }
     }
 }

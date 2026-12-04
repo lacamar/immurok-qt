@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import com.immurok.settings
 
 AppWindow {
     id: win
@@ -78,6 +79,13 @@ AppWindow {
                 Menu {
                     id: menu
                     MenuItem { text: "Setup Wizard…"; onTriggered: win.actionRequested("setup") }
+                    Menu {
+                        title: "Theme"
+                        ButtonGroup { id: themeGroup }
+                        MenuItem { text: "System"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "system"; onTriggered: ThemeSource.setTheme("system") }
+                        MenuItem { text: "Light"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "light"; onTriggered: ThemeSource.setTheme("light") }
+                        MenuItem { text: "Dark"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "dark"; onTriggered: ThemeSource.setTheme("dark") }
+                    }
                     MenuItem { text: "Quit"; onTriggered: win.actionRequested("quit") }
                 }
             }
@@ -89,8 +97,8 @@ AppWindow {
             spacing: 0
 
             ColumnLayout {
-                Layout.preferredWidth: 210
-                Layout.maximumWidth: 210
+                Layout.preferredWidth: 236
+                Layout.maximumWidth: 236
                 Layout.fillHeight: true
                 spacing: 0
 

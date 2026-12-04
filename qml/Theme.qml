@@ -4,6 +4,10 @@ import com.immurok.settings
 
 QtObject {
     readonly property var colors: JSON.parse(ThemeSource.colors)
+    readonly property string mode: ThemeSource.mode
+    readonly property bool systemDark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    onSystemDarkChanged: ThemeSource.setSystemDark(systemDark)
+    Component.onCompleted: ThemeSource.setSystemDark(systemDark)
     readonly property color primary: colors.mPrimary
     readonly property color primaryFg: colors.mOnPrimary
     readonly property color secondary: colors.mSecondary

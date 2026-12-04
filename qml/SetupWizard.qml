@@ -199,8 +199,9 @@ AppWindow {
             spacing: 0
 
             ColumnLayout {
-                Layout.preferredWidth: 220
-                Layout.maximumWidth: 220
+                Layout.preferredWidth: 256
+                Layout.maximumWidth: 256
+                Layout.minimumWidth: 236
                 Layout.fillHeight: true
                 spacing: 0
                 Image { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 18; source: "qrc:/qt/qml/com/immurok/settings/data/com.immurok.Settings.png"; sourceSize.width: 56; sourceSize.height: 56; width: 56; height: 56 }
@@ -224,7 +225,7 @@ AppWindow {
                             anchors.rightMargin: 10
                             spacing: 10
                             Icon { name: wiz.meta[stepRow.modelData].icon; size: 16 }
-                            Txt { Layout.fillWidth: true; text: wiz.meta[stepRow.modelData].title; wrapMode: Text.NoWrap }
+                            Txt { Layout.fillWidth: true; text: wiz.meta[stepRow.modelData].title; wrapMode: Text.NoWrap; elide: Text.ElideRight }
                             Icon {
                                 visible: stepRow.modelData !== "welcome" && stepRow.modelData !== "finish" && wiz.derived.complete[stepRow.modelData] === true
                                 name: "check"
