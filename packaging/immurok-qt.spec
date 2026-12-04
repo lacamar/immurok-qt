@@ -2,8 +2,8 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.1.1
-Release:        2%{?dist}
+Version:        0.1.2
+Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
 License:        Apache-2.0
@@ -62,6 +62,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Fri Dec 04 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.2-1
+- Moved key filtering from Rust filter.rs/filter_keys op to JS in QuickFill.qml
+- lint and tests pass
+
 * Wed Dec 02 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.1-2
 - Require qt6-qtwayland
 
