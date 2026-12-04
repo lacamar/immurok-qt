@@ -79,7 +79,8 @@ pub mod qobject {
 pub struct ThemeSourceRust {
     colors: QString,
     mode: QString,
-    system_dark: bool,
+    qt_dark: bool,
+    portal_dark: Option<bool>,
 }
 
 pub fn colors_path() -> PathBuf {
@@ -113,17 +114,29 @@ fn mode_name(mode: ThemeMode) -> String {
         .unwrap_or_default()
 }
 
+fn is_dark(hex: &str) -> bool {
+    let channel = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(0) as u32;
+    hex.len() >= 7 && channel(1) * 299 + channel(3) * 587 + channel(5) * 114 < 128_000
+}
+
 pub fn palette(file: Option<&str>, mode: ThemeMode, system_dark: bool) -> String {
+    let dark = match mode {
+        ThemeMode::Light => false,
+        ThemeMode::Dark => true,
+        ThemeMode::System => system_dark,
+    };
     let parsed: Option<Map<String, Value>> = match mode {
-        ThemeMode::System => file.and_then(|t| serde_json::from_str(t).ok()),
+        ThemeMode::System => file
+            .and_then(|t| serde_json::from_str::<Map<String, Value>>(t).ok())
+            .filter(|m| {
+                m.get("mSurface")
+                    .and_then(Value::as_str)
+                    .filter(|v| is_hex_color(v))
+                    .is_none_or(|v| is_dark(v) == dark)
+            }),
         _ => None,
     };
-    let base = match mode {
-        ThemeMode::Light => LIGHT,
-        ThemeMode::Dark => DARK,
-        ThemeMode::System if parsed.is_some() || system_dark => DARK,
-        ThemeMode::System => LIGHT,
-    };
+    let base = if dark { DARK } else { LIGHT };
     let out: Map<String, Value> = base
         .iter()
         .map(|(k, v)| {
@@ -139,6 +152,57 @@ pub fn palette(file: Option<&str>, mode: ThemeMode, system_dark: bool) -> String
     Value::Object(out).to_string()
 }
 
+fn portal_scheme(value: &zbus::zvariant::OwnedValue) -> Option<bool> {
+    let v: &zbus::zvariant::Value = value;
+    let inner = match v {
+        zbus::zvariant::Value::Value(inner) => inner.as_ref(),
+        other => other,
+    };
+    match u32::try_from(inner).ok()? {
+        1 => Some(true),
+        2 => Some(false),
+        _ => None,
+    }
+}
+
+fn watch_portal(handle: cxx_qt::CxxQtThread<qobject::ThemeSource>) -> zbus::Result<()> {
+    let conn = zbus::blocking::Connection::session()?;
+    let proxy = zbus::blocking::Proxy::new(
+        &conn,
+        "org.freedesktop.portal.Desktop",
+        "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.Settings",
+    )?;
+    let send = |dark: Option<bool>| {
+        handle
+            .queue(move |mut theme| {
+                theme.as_mut().rust_mut().portal_dark = dark;
+                theme.reload();
+            })
+            .is_ok()
+    };
+    let initial: zbus::zvariant::OwnedValue =
+        proxy.call("ReadOne", &("org.freedesktop.appearance", "color-scheme"))?;
+    if !send(portal_scheme(&initial)) {
+        return Ok(());
+    }
+    for msg in proxy.receive_signal("SettingChanged")? {
+        let Ok((ns, key, value)) = msg
+            .body()
+            .deserialize::<(String, String, zbus::zvariant::OwnedValue)>()
+        else {
+            continue;
+        };
+        if ns == "org.freedesktop.appearance"
+            && key == "color-scheme"
+            && !send(portal_scheme(&value))
+        {
+            break;
+        }
+    }
+    Ok(())
+}
+
 impl qobject::ThemeSource {
     fn reload(mut self: Pin<&mut Self>) {
         let mode = mode_from(&self.mode().to_string());
@@ -146,7 +210,8 @@ impl qobject::ThemeSource {
             ThemeMode::System => std::fs::read_to_string(colors_path()).ok(),
             _ => None,
         };
-        let next = palette(file.as_deref(), mode, self.rust().system_dark);
+        let system_dark = self.rust().portal_dark.unwrap_or(self.rust().qt_dark);
+        let next = palette(file.as_deref(), mode, system_dark);
         self.as_mut().set_colors(QString::from(next.as_str()));
     }
 
@@ -165,7 +230,7 @@ impl qobject::ThemeSource {
     }
 
     pub fn set_system_dark(mut self: Pin<&mut Self>, dark: bool) {
-        self.as_mut().rust_mut().system_dark = dark;
+        self.as_mut().rust_mut().qt_dark = dark;
         self.reload();
     }
 }
@@ -178,6 +243,12 @@ impl cxx_qt::Initialize for qobject::ThemeSource {
         self.as_mut().reload();
         let handle = self.qt_thread();
         std::thread::spawn(move || watch_palette(handle));
+        let handle = self.qt_thread();
+        std::thread::spawn(move || {
+            if let Err(e) = watch_portal(handle) {
+                eprintln!("immurok-qt: no portal color-scheme: {e}");
+            }
+        });
     }
 }
 
@@ -221,11 +292,21 @@ mod tests {
     }
 
     #[test]
+    fn system_ignores_file_with_other_scheme() {
+        let light_file = Some(r##"{"mSurface":"#f9f9fc","mPrimary":"#123456"}"##);
+        let p = parsed(&palette(light_file, ThemeMode::System, true));
+        assert_eq!(p["mSurface"], "#1b1d20");
+        assert_eq!(p["mPrimary"], "#7fb4f0");
+        let p = parsed(&palette(light_file, ThemeMode::System, false));
+        assert_eq!(p["mPrimary"], "#123456");
+    }
+
+    #[test]
     fn system_file_overrides_valid_keys_only() {
         let p = parsed(&palette(
             Some(r##"{"mPrimary":"#00639b","mError":"red","extra":"#ffffff"}"##),
             ThemeMode::System,
-            false,
+            true,
         ));
         assert_eq!(p["mPrimary"], "#00639b");
         assert_eq!(p["mError"], "#ffb4ab");

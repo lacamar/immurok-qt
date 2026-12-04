@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.1.4
+Version:        0.1.5
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -62,6 +62,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Fri Dec 04 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.5-1
+- System theme follows portal color-scheme
+- Ignore colors.json of the other scheme
+
 * Fri Dec 04 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.4-1
 - Add System/Light/Dark theme menu
 - Fix sidebar status text wrap
