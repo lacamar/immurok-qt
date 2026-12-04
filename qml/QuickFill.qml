@@ -44,8 +44,10 @@ AppWindow {
     }
 
     function refill() {
-        const picked = Rpc.local("filter_keys", { entries: all, query: search.text })
-        shown = picked.map(function(i) { return all[i] })
+        const q = search.text.trim().toLowerCase()
+        shown = all.filter(function(e) {
+            return e.name.toLowerCase().includes(q) || e.service.toLowerCase().includes(q)
+        })
         selected = 0
     }
 
