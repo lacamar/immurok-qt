@@ -10,7 +10,16 @@ Item {
     height: 190
 
     function tick() {
-        phases = Rpc.local("phases", { t: elapsed, animated: animated })
+        if (!animated) {
+            phases = { ripple: 0, pressed: 0, led_on: true }
+        } else {
+            const cycle = (elapsed % 1.4) / 1.4
+            phases = {
+                ripple: 1 - (1 - cycle) * (1 - cycle),
+                pressed: 0.5 - 0.5 * Math.cos(cycle * 2 * Math.PI),
+                led_on: (elapsed % 1.8) < 0.9
+            }
+        }
         canvas.requestPaint()
     }
 

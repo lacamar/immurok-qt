@@ -8,40 +8,8 @@ use immurok_common::fwupdate::version::{FirmwareVersion, normalize_semver};
 
 use crate::errors::friendly;
 
-pub struct Phases {
-    pub ripple: f64,
-    pub pressed: f64,
-    pub led_on: bool,
-}
-
-impl Phases {
-    pub fn at(t: f64, animated: bool) -> Self {
-        if !animated {
-            return Self {
-                ripple: 0.0,
-                pressed: 0.0,
-                led_on: true,
-            };
-        }
-        let r = (t % 1.4) / 1.4;
-        let ripple = 1.0 - (1.0 - r) * (1.0 - r);
-        let p = (t % 1.4) / 1.4;
-        let pressed = 0.5 - 0.5 * (p * std::f64::consts::TAU).cos();
-        let led_on = (t % 1.8) < 0.9;
-        Self {
-            ripple,
-            pressed,
-            led_on,
-        }
-    }
-}
-
 pub const BUTTON_WINDOW_SECS: u32 = 30;
 pub const LOG_CAP: usize = 1000;
-
-pub fn cache_may_have_changed(previous: Option<bool>, now: bool) -> bool {
-    matches!(previous, Some(p) if p != now)
-}
 
 pub fn conn_params_markup(p: &ConnParams) -> String {
     let verdict = if p.ecc_ok() {
@@ -443,32 +411,6 @@ mod tests {
     }
 
     #[test]
-    fn phases_are_bounded() {
-        for i in 0..200 {
-            let t = f64::from(i) * 0.037;
-            let p = Phases::at(t, true);
-            assert!(
-                (0.0..=1.0).contains(&p.ripple),
-                "ripple {} at {t}",
-                p.ripple
-            );
-            assert!(
-                (-1e-9..=1.0 + 1e-9).contains(&p.pressed),
-                "pressed {} at {t}",
-                p.pressed
-            );
-        }
-    }
-
-    #[test]
-    fn frozen_phases_are_static() {
-        let p = Phases::at(12.3, false);
-        assert_eq!(p.ripple, 0.0);
-        assert_eq!(p.pressed, 0.0);
-        assert!(p.led_on);
-    }
-
-    #[test]
     fn markup_states_verdict() {
         let short = conn_params_markup(&ConnParams {
             interval: 24,
@@ -482,24 +424,6 @@ mod tests {
             timeout: 600,
         });
         assert!(fine.contains("6000 ms") && fine.contains("Long enough"));
-    }
-
-    #[test]
-    fn first_update_is_not_a_change() {
-        assert!(!cache_may_have_changed(None, true));
-        assert!(!cache_may_have_changed(None, false));
-    }
-
-    #[test]
-    fn reconnect_and_disconnect_reload() {
-        assert!(cache_may_have_changed(Some(false), true));
-        assert!(cache_may_have_changed(Some(true), false));
-    }
-
-    #[test]
-    fn a_repeated_state_does_not_reload() {
-        assert!(!cache_may_have_changed(Some(true), true));
-        assert!(!cache_may_have_changed(Some(false), false));
     }
 
     #[test]

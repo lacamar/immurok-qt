@@ -42,7 +42,7 @@ PageScroll {
     }
 
     onConnectedChanged: {
-        const changed = Rpc.local("cache_changed", { previous: previousConnected === undefined ? null : previousConnected, now: connected })
+        const changed = previousConnected !== undefined && previousConnected !== connected
         previousConnected = connected
         if (changed) reload()
     }

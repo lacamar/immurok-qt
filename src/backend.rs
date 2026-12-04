@@ -233,17 +233,6 @@ fn local_op(op: &str, args: &Value) -> Value {
                 Value::Null
             }
         }
-        "phases" => {
-            let p = crate::logic::Phases::at(
-                args["t"].as_f64().unwrap_or(0.0),
-                args["animated"].as_bool().unwrap_or(false),
-            );
-            json!({"ripple": p.ripple, "pressed": p.pressed, "led_on": p.led_on})
-        }
-        "cache_changed" => json!(crate::logic::cache_may_have_changed(
-            args["previous"].as_bool(),
-            args["now"].as_bool().unwrap_or(false)
-        )),
         "version" => json!(env!("CARGO_PKG_VERSION")),
         "log" => {
             eprintln!("immurok-qt: {}", text(args, "text"));
