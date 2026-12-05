@@ -49,6 +49,9 @@ fn restyled_scenes_render_without_qml_warnings() {
         "link-second",
         "link-ecdh",
         "link-failed",
+        "toast",
+        "quickfill",
+        "setup-bluetooth",
     ] {
         let log = grab(scene);
         assert!(!log.contains("qrc:/"), "{scene}: {log}");

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 
 Item {
     id: host
@@ -15,33 +14,43 @@ Item {
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 18
+        anchors.bottomMargin: 24
         spacing: 8
 
         Repeater {
             model: toasts
             Rectangle {
-                id: pill
+                id: bubble
                 required property int index
                 required property string message
                 required property int secs
-                width: Math.min(label.implicitWidth + 36, host.width - 40)
-                height: label.implicitHeight + 20
-                radius: 10
-                color: Theme.dark ? Theme.fg : Theme.fg
-                opacity: 0.96
-                Txt {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(label.implicitWidth + 32, host.width - 40)
+                height: Math.max(44, label.implicitHeight + 20)
+                radius: Math.min(22, height / 2)
+                color: Theme.toastBackground
+                opacity: 0
+                scale: 0.94
+                Component.onCompleted: { opacity = 1; scale = 1 }
+                Behavior on opacity { NumberAnimation { duration: Theme.animMedium } }
+                Behavior on scale { NumberAnimation { duration: Theme.animMedium; easing.type: Easing.OutCubic } }
+                Accessible.role: Accessible.AlertMessage
+                Accessible.name: message
+                Text {
                     id: label
                     anchors.centerIn: parent
-                    width: parent.width - 36
-                    text: pill.message
-                    tone: Theme.surface
+                    width: Math.min(implicitWidth, bubble.width - 32)
+                    text: bubble.message
+                    textFormat: Text.PlainText
+                    color: "white"
+                    font.pixelSize: 14
+                    wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignHCenter
                 }
                 Timer {
-                    interval: pill.secs * 1000
+                    interval: bubble.secs * 1000
                     running: true
-                    onTriggered: toasts.remove(pill.index)
+                    onTriggered: toasts.remove(bubble.index)
                 }
             }
         }

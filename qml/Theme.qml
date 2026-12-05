@@ -31,13 +31,18 @@ QtObject {
     readonly property color border: Qt.alpha(outline, 0.7)
     readonly property color hoverFill: Qt.alpha(fg, 0.07)
     readonly property color accentFill: Qt.alpha(primary, 0.16)
+    readonly property color chipBackground: Qt.alpha(fg, 0.07)
+    readonly property color focusRing: primary
+    readonly property color toastBackground: dark ? "#3a3a40" : "#26262b"
     readonly property color success: dark ? "#57e389" : "#1a7f3c"
     readonly property color warning: dark ? "#f8e45c" : "#9c6a00"
     readonly property color danger: dark ? error : error
     readonly property int radius: 12
+    readonly property int radiusSmall: 8
     readonly property int radiusMedium: 12
     readonly property int radiusLarge: 16
     readonly property int contentMaxWidth: 1100
     readonly property color scrim: Qt.rgba(0, 0, 0, dark ? 0.5 : 0.28)
     readonly property string mono: "monospace"
+    readonly property int animMedium: 220
 }

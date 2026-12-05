@@ -128,6 +128,28 @@ AppWindow {
             id: search
             Layout.fillWidth: true
             placeholderText: "Search OTP / API / SSH…"
+            implicitHeight: 36
+            leftPadding: 32
+            rightPadding: 12
+            color: Theme.fg
+            placeholderTextColor: Theme.dim
+            selectionColor: Theme.accentFill
+            selectedTextColor: Theme.fg
+            font.pixelSize: 13
+            background: Rectangle {
+                radius: height / 2
+                color: Theme.chipBackground
+                border.width: search.activeFocus ? 2 : 0
+                border.color: Theme.focusRing
+                Icon {
+                    name: "search"
+                    size: 15
+                    color: Theme.dim
+                    anchors.left: parent.left
+                    anchors.leftMargin: 11
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
             enabled: panel.phase === "listing"
             onTextChanged: panel.refill()
             onAccepted: panel.activate()
@@ -143,7 +165,7 @@ AppWindow {
             implicitHeight: Math.min(320, Math.max(list.contentHeight, 44))
             color: Theme.card
             border.color: Theme.border
-            radius: 8
+            radius: Theme.radiusMedium
             clip: true
 
             ListView {
@@ -159,6 +181,7 @@ AppWindow {
                     required property var modelData
                     width: list.width
                     height: 52
+                    radius: Theme.radiusSmall
                     color: panel.selected === index ? Theme.accentFill : "transparent"
                     ColumnLayout {
                         anchors.fill: parent
@@ -189,6 +212,6 @@ AppWindow {
             }
         }
 
-        Txt { Layout.fillWidth: true; visible: panel.hintText !== ""; text: panel.hintText; tone: Theme.error }
+        StatusLine { kind: panel.hintText === "" ? "hidden" : "error"; text: panel.hintText }
     }
 }
