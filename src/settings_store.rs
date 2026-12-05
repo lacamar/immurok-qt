@@ -56,7 +56,11 @@ impl GuiSettings {
 }
 
 pub fn path() -> PathBuf {
-    let base = std::env::var_os("XDG_CONFIG_HOME")
+    config_home().join("immurok").join("gui.json")
+}
+
+pub fn config_home() -> PathBuf {
+    std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| {
@@ -64,8 +68,7 @@ pub fn path() -> PathBuf {
                 .map(PathBuf::from)
                 .unwrap_or_else(|| PathBuf::from("."));
             home.join(".config")
-        });
-    base.join("immurok").join("gui.json")
+        })
 }
 
 pub fn load_from(path: &Path) -> GuiSettings {

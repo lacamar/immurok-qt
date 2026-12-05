@@ -84,16 +84,9 @@ pub struct ThemeSourceRust {
 }
 
 pub fn colors_path() -> PathBuf {
-    let base = std::env::var_os("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .unwrap_or_else(|| {
-            let home = std::env::var_os("HOME")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from("."));
-            home.join(".config")
-        });
-    base.join("noctalia").join("colors.json")
+    settings_store::config_home()
+        .join("noctalia")
+        .join("colors.json")
 }
 
 fn is_hex_color(s: &str) -> bool {
