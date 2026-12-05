@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.4
+Version:        0.2.5
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -62,6 +62,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sat Dec 05 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.5-1
+- Restyled AuthDialog: pulse-ring indicator replaces BusyIndicator, MonoBlock-style command block, Met
+
 * Sat Dec 05 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.4-1
 - Restyled ToastHost, StatusLine and QuickFill in software-factory style
 - added the tokens they need
