@@ -1,0 +1,19 @@
+#!/bin/sh
+for u in $(loginctl list-users --no-legend 2>/dev/null | awk '$1 >= 1000 { print $1 }'); do
+    bus="/run/user/$u/bus"
+    [ -S "$bus" ] || continue
+    name=$(id -nu "$u") || continue
+    call() {
+        runuser -u "$name" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" busctl --user --auto-start=no "$@"
+    }
+    owned() {
+        call call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s com.immurok.Settings 2>/dev/null | grep -q true
+    }
+    owned || continue
+    call call com.immurok.Settings /com/immurok/Settings org.gtk.Actions Activate 'sava{sv}' retire 0 0 >/dev/null 2>&1 || continue
+    i=0
+    while owned && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+    owned && continue
+    runuser -u "$name" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus StartServiceByName su com.immurok.Settings 0 >/dev/null 2>&1 || :
+done
+exit 0

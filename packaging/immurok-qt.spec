@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.8
+Version:        0.2.9
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -20,6 +20,10 @@ BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  desktop-file-utils
 
 Requires:       immurok
+Requires(posttrans): systemd
+Requires(posttrans): util-linux
+Requires(posttrans): gawk
+Requires(posttrans): grep
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qtwayland
 Provides:       immurok-gui = %{version}-%{release}
@@ -39,6 +43,7 @@ rm -f .cargo/config.toml
 
 %install
 install -Dm755 target/rpm/immurok-gui target/rpm/immurok-auth-dialog -t %{buildroot}%{_bindir}
+install -Dm755 packaging/immurok-gui-restart -t %{buildroot}%{_libexecdir}/%{name}
 desktop-file-install --dir=%{buildroot}%{_datadir}/applications packaging/com.immurok.Settings.desktop
 install -Dm644 packaging/com.immurok.Settings.service -t %{buildroot}%{_datadir}/dbus-1/services
 install -Dm644 packaging/com.immurok.Settings.autostart.desktop \
@@ -51,17 +56,25 @@ done
 desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.desktop
 %cargo_test
 
+%posttrans
+%{_libexecdir}/%{name}/immurok-gui-restart
+
 %files
 %license LICENSE
 %doc README.md
 %{_bindir}/immurok-gui
 %{_bindir}/immurok-auth-dialog
+%{_libexecdir}/%{name}/
 %{_datadir}/applications/com.immurok.Settings.desktop
 %{_datadir}/dbus-1/services/com.immurok.Settings.service
 %config(noreplace) %{_sysconfdir}/xdg/autostart/com.immurok.Settings.desktop
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sat Dec 05 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.9-1
+- Restart resident immurok-gui after upgrade
+- Share XDG config path helper
+
 * Sat Dec 05 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.8-1
 - Replaced old Theme tokens across qml/ with software-factory names, deleted old names from Theme.qml,
 
