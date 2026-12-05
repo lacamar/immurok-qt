@@ -22,7 +22,6 @@ QtObject {
     readonly property color fgVariant: colors.mOnSurfaceVariant
     readonly property color outline: colors.mOutline
     readonly property color shadow: colors.mShadow
-    readonly property color hover: colors.mHover
     readonly property color hoverFg: colors.mOnHover
 
     readonly property bool dark: surface.hslLightness < 0.5
@@ -37,6 +36,26 @@ QtObject {
     readonly property color success: dark ? "#57e389" : "#1a7f3c"
     readonly property color warning: dark ? "#f8e45c" : "#9c6a00"
     readonly property color danger: dark ? error : error
+    function pick(key, fallback) { return colors[key] !== undefined ? colors[key] : fallback }
+    readonly property color background: pick("mSurface", dark ? "#1c1c1f" : "#ffffff")
+    readonly property color sidebar: pick("mSurface", dark ? "#151517" : "#f4f4f6")
+    readonly property color surfaceSunken: Qt.tint(background, Qt.alpha(textPrimary, 0.03))
+    readonly property color textPrimary: pick("mOnSurface", dark ? "#f2f2f4" : "#1b1b20")
+    readonly property color textSecondary: pick("mOnSurfaceVariant", dark ? "#a3a3ad" : "#63636d")
+    readonly property color accent: pick("mPrimary", dark ? "#3474cc" : "#2f78d6")
+    readonly property color accentSoft: Qt.alpha(accent, dark ? 0.26 : 0.12)
+    readonly property color accentText: pick("mPrimary", dark ? "#8ab8f0" : "#1f62b8")
+    readonly property color hover: Qt.alpha(textPrimary, 0.05)
+    readonly property color dangerSoft: Qt.alpha(danger, dark ? 0.16 : 0.09)
+    function tone(t) {
+        switch (t) {
+        case "fresh": return success
+        case "due": return warning
+        case "owner": return warning
+        case "danger": return danger
+        default: return textSecondary
+        }
+    }
     readonly property int radius: 12
     readonly property int radiusSmall: 8
     readonly property int radiusMedium: 12
