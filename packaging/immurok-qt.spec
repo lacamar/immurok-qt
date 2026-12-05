@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.1.6
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -62,6 +62,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sat Dec 05 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.0-1
+- Lock-screen row on PAM page reports noctalia PAM service (login) and pam_immurok presence
+- pure detection in logic.rs with tests
+- daemon/helper follow-up in bead notes
+
 * Sat Dec 05 2026 Lachlan Marie <lchlnm@pm.me> - 0.1.6-1
 - Auth dialog exit codes hardened: pure auth_exit_code in cli.rs, a close before the first frame is ig
 
