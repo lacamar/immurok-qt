@@ -55,7 +55,7 @@ Button {
             : b.hovered && b.enabled ? (b.filled ? Qt.lighter(b.fill, 1.08) : Qt.alpha(Theme.fg, b.kind === "flat" ? 0.07 : 0.12))
             : b.fill
         border.width: b.visualFocus ? 2 : 0
-        border.color: Theme.primary
+        border.color: Theme.fg
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 

@@ -20,7 +20,7 @@ Switch {
         color: control.checked ? Theme.primary : Qt.alpha(Theme.fg, control.hovered ? 0.24 : 0.18)
         opacity: control.enabled ? 1 : 0.45
         border.width: control.visualFocus ? 2 : 0
-        border.color: Theme.primary
+        border.color: Theme.fg
         Behavior on color { ColorAnimation { duration: 120 } }
 
         Rectangle {

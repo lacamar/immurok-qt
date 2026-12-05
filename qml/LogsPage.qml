@@ -92,7 +92,11 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
-            Txt { Layout.fillWidth: true; text: page.badge }
+            Chip {
+                text: page.badge.replace(/^[●⏸] /, "")
+                tone: page.phase === "live" ? "success" : page.phase === "closed" ? "danger" : page.phase === "paused" ? "accent" : "warning"
+            }
+            Item { Layout.fillWidth: true }
             Btn { text: "Jump to latest"; enabled: page.phase === "paused"; onClicked: page.jumpToEnd() }
             Btn { text: "Reconnect"; enabled: page.phase === "closed"; onClicked: page.connectStream() }
         }

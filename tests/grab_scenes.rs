@@ -26,7 +26,7 @@ fn grab(scene: &str) -> String {
 
 #[test]
 fn restyled_scenes_render_without_qml_warnings() {
-    for scene in ["device", "features", "keys", "pam", "confirm"] {
+    for scene in ["device", "features", "keys", "pam", "logs", "confirm"] {
         let log = grab(scene);
         assert!(!log.contains("qrc:/"), "{scene}: {log}");
     }
