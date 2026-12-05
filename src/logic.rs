@@ -383,6 +383,42 @@ pub fn open_bluetooth_settings() -> Result<(), String> {
     Err("No Bluetooth settings app found".into())
 }
 
+pub const NOCTALIA_PAM_FALLBACKS: [&str; 3] = ["login", "system-auth", "common-auth"];
+
+pub fn noctalia_pam_service(env: Option<&str>, exists: impl Fn(&str) -> bool) -> String {
+    match env.filter(|s| !s.is_empty()) {
+        Some(s) => s.to_string(),
+        None => NOCTALIA_PAM_FALLBACKS
+            .into_iter()
+            .find(|s| exists(s))
+            .unwrap_or("login")
+            .to_string(),
+    }
+}
+
+fn pam_auth_fields(text: &str) -> impl Iterator<Item = Vec<&str>> {
+    text.lines()
+        .map(|l| {
+            l.split('#')
+                .next()
+                .unwrap_or("")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+        })
+        .filter(|f| f.len() >= 3 && f[0].trim_start_matches('-') == "auth")
+}
+
+pub fn pam_has_immurok(text: &str) -> bool {
+    pam_auth_fields(text).any(|f| f[2..].iter().any(|t| t.ends_with("pam_immurok.so")))
+}
+
+pub fn pam_auth_includes(text: &str) -> Vec<&str> {
+    pam_auth_fields(text)
+        .filter(|f| matches!(f[1], "include" | "substack"))
+        .map(|f| f[2])
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -740,5 +776,57 @@ mod tests {
             bluetooth_settings_candidates("sway")[0][0],
             "blueman-manager"
         );
+    }
+
+    #[test]
+    fn noctalia_service_prefers_env_then_first_existing_file() {
+        assert_eq!(noctalia_pam_service(Some("qs-lock"), |_| false), "qs-lock");
+        assert_eq!(
+            noctalia_pam_service(Some(""), |s| s == "system-auth"),
+            "system-auth"
+        );
+        assert_eq!(noctalia_pam_service(None, |_| true), "login");
+        assert_eq!(
+            noctalia_pam_service(None, |s| s == "common-auth"),
+            "common-auth"
+        );
+        assert_eq!(noctalia_pam_service(None, |_| false), "login");
+    }
+
+    const FEDORA_LOGIN: &str = "#%PAM-1.0
+auth       substack     system-auth
+auth       include      postlogin
+account    required     pam_nologin.so
+session    include      system-auth
+";
+
+    #[test]
+    fn stock_login_has_no_immurok_but_follows_auth_includes() {
+        assert!(!pam_has_immurok(FEDORA_LOGIN));
+        assert_eq!(
+            pam_auth_includes(FEDORA_LOGIN),
+            ["system-auth", "postlogin"]
+        );
+    }
+
+    #[test]
+    fn immurok_auth_line_is_detected() {
+        assert!(pam_has_immurok(
+            "auth sufficient pam_immurok.so\nauth include system-auth\n"
+        ));
+        assert!(pam_has_immurok(
+            "-auth [success=done default=ignore] /usr/lib64/security/pam_immurok.so"
+        ));
+    }
+
+    #[test]
+    fn commented_or_non_auth_immurok_lines_do_not_count() {
+        assert!(!pam_has_immurok(
+            "# auth sufficient pam_immurok.so\nauth include system-auth"
+        ));
+        assert!(!pam_has_immurok("account optional pam_immurok.so"));
+        assert!(!pam_has_immurok(
+            "auth sufficient pam_fprintd.so # pam_immurok.so"
+        ));
     }
 }

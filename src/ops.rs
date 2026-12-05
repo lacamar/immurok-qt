@@ -32,7 +32,8 @@ use immurok_client::{open_log_stream, probe_isolation, probe_log_level};
 use crate::errors::{friendly, fw_friendly};
 use crate::logic::{
     LOG_CAP, ProgressMerger, Snapshot, classify, conn_params_markup, failure_dialog_text,
-    is_outdated, is_second_host, live_badge, open_bluetooth_settings, plan_label,
+    is_outdated, is_second_host, live_badge, noctalia_pam_service, open_bluetooth_settings,
+    pam_auth_includes, pam_has_immurok, plan_label,
 };
 use crate::settings_store;
 
@@ -262,6 +263,26 @@ fn fw_check(args: &Value) -> Result<Value, String> {
     Ok(out)
 }
 
+fn lock_screen_pam() -> Value {
+    let dir = std::path::Path::new(immurok_client::pam::PAM_DIR);
+    let read = |s: &str| std::fs::read_to_string(dir.join(s)).ok();
+    let env = std::env::var("NOCTALIA_PAM_SERVICE").ok();
+    let service = noctalia_pam_service(env.as_deref(), |s| dir.join(s).is_file());
+    let text = read(&service);
+    let present = text.as_deref().is_some_and(|t| {
+        pam_has_immurok(t)
+            || pam_auth_includes(t)
+                .into_iter()
+                .any(|i| read(i).is_some_and(|t| pam_has_immurok(&t)))
+    });
+    json!({
+        "service": service,
+        "path": dir.join(&service),
+        "exists": text.is_some(),
+        "present": present,
+    })
+}
+
 fn pam_snapshot() -> Value {
     let (sudo_on, polkit_on) = query_settings()
         .map(|s| (s.unlock_sudo, s.unlock_polkit))
@@ -273,6 +294,7 @@ fn pam_snapshot() -> Value {
             .collect::<Vec<_>>(),
         "isolated": probe_isolation().map(|i| i.isolated),
         "to_repair": services_to_repair(sudo_on, polkit_on),
+        "lock_screen": lock_screen_pam(),
     })
 }
 

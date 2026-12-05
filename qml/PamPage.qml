@@ -84,4 +84,18 @@ PageScroll {
             }
         }
     }
+
+    Group {
+        title: "Lock screen"
+        description: "The noctalia lock screen authenticates through this PAM service."
+        SettingRow {
+            readonly property var lock: page.snapshot === null ? null : page.snapshot.lock_screen
+            title: lock === null ? "noctalia" : "noctalia — " + lock.service
+            subtitle: lock === null ? "Checking…"
+                : !lock.exists ? lock.path + " does not exist"
+                : lock.present ? lock.path + " includes pam_immurok"
+                : lock.path + " does not include pam_immurok — fingerprint cannot unlock the lock screen"
+            subtitleTone: lock === null ? Theme.dim : lock.present ? Theme.success : Theme.error
+        }
+    }
 }
