@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.6
+Version:        0.2.7
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -62,6 +62,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sat Dec 05 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.7-1
+- Removed OutputChoice, portal_restore_token, x11_hotkey and lines_to_drop
+- no other program uses gui.json because upstream immurok-gui is excluded from the package build
+- added a test that old files load and lose the removed keys on save
+
 * Sat Dec 05 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.6-1
 - Updated async-task, cc, find-msvc-tools, polling, rustls in Cargo.lock
 - lint and tests pass
