@@ -60,5 +60,10 @@ Modal {
     Txt { Layout.fillWidth: true; text: modal.title; strong: true; font.pixelSize: 18; horizontalAlignment: Text.AlignHCenter }
     Ring { id: ring; Layout.alignment: Qt.AlignHCenter }
     Txt { Layout.fillWidth: true; text: modal.hint; dim: true; horizontalAlignment: Text.AlignHCenter }
-    Btn { Layout.alignment: Qt.AlignHCenter; text: "Cancel"; enabled: !modal.settled; onClicked: modal.cancel() }
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: 6
+        Item { Layout.fillWidth: true }
+        Btn { text: "Cancel"; enabled: !modal.settled; onClicked: modal.cancel() }
+    }
 }

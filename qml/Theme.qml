@@ -35,5 +35,7 @@ QtObject {
     readonly property color warning: dark ? "#f8e45c" : "#9c6a00"
     readonly property color danger: dark ? error : error
     readonly property int radius: 12
+    readonly property int radiusLarge: 16
+    readonly property color scrim: Qt.rgba(0, 0, 0, dark ? 0.5 : 0.28)
     readonly property string mono: "monospace"
 }

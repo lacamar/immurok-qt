@@ -13,12 +13,11 @@ Item {
     z: 100
     visible: opacity > 0
     opacity: open ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: 120 } }
+    Behavior on opacity { NumberAnimation { duration: modal.open ? 180 : 120; easing.type: modal.open ? Easing.OutCubic : Easing.InCubic } }
 
     Rectangle {
         anchors.fill: parent
-        color: "black"
-        opacity: Theme.dark ? 0.55 : 0.35
+        color: Theme.scrim
     }
 
     MouseArea {
@@ -29,12 +28,14 @@ Item {
 
     Rectangle {
         anchors.centerIn: parent
-        width: Math.min(modal.cardWidth, modal.width - 32)
-        height: Math.min(content.implicitHeight + 48, modal.height - 32)
-        radius: 14
+        width: Math.min(modal.cardWidth, modal.width - 48)
+        height: Math.min(content.implicitHeight + 48, modal.height - 48)
+        radius: Theme.radiusLarge
         color: Theme.surface
-        border.color: Theme.border
+        border.color: Theme.dark ? Theme.border : "transparent"
         border.width: 1
+        scale: modal.open ? 1 : 0.96
+        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
         MouseArea { anchors.fill: parent }
 
@@ -42,7 +43,7 @@ Item {
             id: content
             anchors.fill: parent
             anchors.margins: 24
-            spacing: 12
+            spacing: 14
         }
     }
 

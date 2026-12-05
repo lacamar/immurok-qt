@@ -193,7 +193,10 @@ Modal {
     }
 
     RowLayout {
-        Layout.alignment: Qt.AlignHCenter
+        Layout.fillWidth: true
+        Layout.topMargin: 6
+        spacing: 10
+        Item { Layout.fillWidth: true }
         Btn { visible: modal.errorText === ""; text: "Cancel"; onClicked: modal.cancel() }
         Btn { visible: modal.errorText !== ""; text: "Close"; kind: "accent"; onClicked: modal.close() }
     }

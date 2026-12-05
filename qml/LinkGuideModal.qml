@@ -187,6 +187,8 @@ Modal {
     RowLayout {
         visible: modal.failure !== ""
         Layout.fillWidth: true
+        Layout.topMargin: 6
+        spacing: 10
         Item { Layout.fillWidth: true }
         Btn { text: "Close"; kind: "accent"; onClicked: modal.finish(false) }
     }

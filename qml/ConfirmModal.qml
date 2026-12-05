@@ -44,6 +44,7 @@ Modal {
     RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: 6
+        spacing: 10
         Item { Layout.fillWidth: true }
         Btn { visible: !modal.single; text: "Cancel"; onClicked: modal.finish(false) }
         Btn { text: modal.yes; kind: modal.danger ? "danger" : "accent"; onClicked: modal.finish(true) }

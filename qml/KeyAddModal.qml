@@ -190,6 +190,7 @@ Modal {
     RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: 6
+        spacing: 10
         Item { Layout.fillWidth: true }
         Btn { text: "Cancel"; enabled: !modal.busy; onClicked: modal.finish("") }
         Btn { visible: modal.category !== "api"; text: "Import from file…"; enabled: !modal.busy; onClicked: modal.askFile() }
