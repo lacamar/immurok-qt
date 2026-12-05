@@ -10,17 +10,6 @@ use immurok_client::fingerprint::SWITCH_SLOT;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
-pub enum OutputChoice {
-    #[default]
-    Auto,
-    Clipboard,
-    Portal,
-    Xdotool,
-    Wtype,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
 pub enum ThemeMode {
     #[default]
     System,
@@ -28,28 +17,12 @@ pub enum ThemeMode {
     Dark,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct GuiSettings {
-    pub output: OutputChoice,
-    pub portal_restore_token: Option<String>,
-    pub x11_hotkey: String,
     pub fingerprint_names: BTreeMap<u8, String>,
     pub setup_completed: bool,
     pub theme: ThemeMode,
-}
-
-impl Default for GuiSettings {
-    fn default() -> Self {
-        Self {
-            output: OutputChoice::Auto,
-            portal_restore_token: None,
-            x11_hotkey: "ctrl+backslash".into(),
-            fingerprint_names: BTreeMap::new(),
-            setup_completed: false,
-            theme: ThemeMode::System,
-        }
-    }
 }
 
 impl GuiSettings {
@@ -140,8 +113,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let s = load_from(&dir.path().join("gui.json"));
         assert_eq!(s, GuiSettings::default());
-        assert_eq!(s.output, OutputChoice::Auto);
-        assert_eq!(s.x11_hotkey, "ctrl+backslash");
+        assert_eq!(s.theme, ThemeMode::System);
+        assert!(!s.setup_completed);
         assert!(s.fingerprint_names.is_empty());
     }
 
@@ -150,7 +123,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let p = dir.path().join("sub").join("gui.json");
         let mut s = GuiSettings {
-            output: OutputChoice::Xdotool,
+            theme: ThemeMode::Dark,
             ..Default::default()
         };
         s.set_fingerprint_name(0, "Right thumb");
@@ -171,11 +144,8 @@ mod tests {
     }
 
     #[test]
-    fn output_choice_serializes_lowercase() {
-        assert_eq!(
-            serde_json::to_string(&OutputChoice::Xdotool).unwrap(),
-            "\"xdotool\""
-        );
+    fn theme_mode_serializes_lowercase() {
+        assert_eq!(serde_json::to_string(&ThemeMode::Dark).unwrap(), "\"dark\"");
     }
 
     #[test]
@@ -202,9 +172,27 @@ mod tests {
     fn unknown_fields_are_ignored_and_missing_ones_default() {
         let dir = tempfile::tempdir().unwrap();
         let p = dir.path().join("gui.json");
-        std::fs::write(&p, br#"{"output":"clipboard","future_field":1}"#).unwrap();
+        std::fs::write(&p, br#"{"theme":"light","future_field":1}"#).unwrap();
         let s = load_from(&p);
-        assert_eq!(s.output, OutputChoice::Clipboard);
-        assert_eq!(s.x11_hotkey, "ctrl+backslash");
+        assert_eq!(s.theme, ThemeMode::Light);
+        assert!(!s.setup_completed);
+    }
+
+    #[test]
+    fn legacy_fields_load_and_are_dropped_on_save() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("gui.json");
+        std::fs::write(
+            &p,
+            br#"{"output":"xdotool","portal_restore_token":"tok","x11_hotkey":"ctrl+backslash","setup_completed":true}"#,
+        )
+        .unwrap();
+        let s = load_from(&p);
+        assert!(s.setup_completed);
+        save_to(&p, &s).unwrap();
+        let saved = std::fs::read_to_string(&p).unwrap();
+        for key in ["output", "portal_restore_token", "x11_hotkey"] {
+            assert!(!saved.contains(key), "{key} still in {saved}");
+        }
     }
 }

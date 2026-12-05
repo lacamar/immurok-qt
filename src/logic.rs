@@ -264,10 +264,6 @@ pub fn live_badge(level: Option<&str>) -> String {
     }
 }
 
-pub fn lines_to_drop(line_count: usize, cap: usize) -> usize {
-    line_count.saturating_sub(cap)
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Step {
@@ -673,14 +669,6 @@ mod tests {
         assert_eq!(classify("2026 DEBUG poll"), Level::Dim);
         assert_eq!(classify("2026 TRACE poll"), Level::Dim);
         assert_eq!(classify("2026 INFO ok"), Level::Plain);
-    }
-
-    #[test]
-    fn ring_trim() {
-        assert_eq!(lines_to_drop(999, 1000), 0);
-        assert_eq!(lines_to_drop(1000, 1000), 0);
-        assert_eq!(lines_to_drop(1003, 1000), 3);
-        assert_eq!(lines_to_drop(LOG_CAP + 1 + 3, LOG_CAP + 1), 3);
     }
 
     #[test]
