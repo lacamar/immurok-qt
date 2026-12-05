@@ -6,6 +6,7 @@ use cxx_qt::{CxxQtThread, Threading};
 use cxx_qt_lib::QString;
 use serde_json::{Value, json};
 
+use crate::cli::{AuthDialogEnd, auth_exit_code};
 use crate::errors::friendly;
 use crate::logic::{Snapshot, Step};
 use crate::{ops, settings_store, shim};
@@ -224,6 +225,15 @@ fn local_op(op: &str, args: &Value) -> Value {
         "fp_slots" => ops::fp_slots_info(args["bitmap"].as_u64().unwrap_or(0) as u8),
         "fw_updating" => json!(ops::fw_updating()),
         "service" => json!(SERVICE.load(Ordering::Relaxed)),
+        "auth_exit" => {
+            let end = match text(args, "reason") {
+                "close" => AuthDialogEnd::Close {
+                    shown: args["shown"].as_bool().unwrap_or(false),
+                },
+                _ => AuthDialogEnd::Cancel,
+            };
+            json!(auth_exit_code(end))
+        }
         "auth_args" => AUTH_ARGS.lock().unwrap().clone().unwrap_or(Value::Null),
         "env" => {
             let name = text(args, "name");

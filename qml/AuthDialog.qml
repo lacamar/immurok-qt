@@ -11,6 +11,7 @@ AppWindow {
     property real remaining: total
     property int whole: total
     property double startedAt: Date.now()
+    property bool shown: false
 
     title: "immurok"
     visible: true
@@ -21,7 +22,12 @@ AppWindow {
     minimumHeight: layout.implicitHeight
     maximumHeight: layout.implicitHeight
 
-    onClosing: Qt.exit(1)
+    onFrameSwapped: shown = true
+    onClosing: close => {
+        const code = Rpc.local("auth_exit", { reason: "close", shown: dialog.shown })
+        if (code === null) close.accepted = false
+        else Qt.exit(code)
+    }
 
     Timer {
         interval: 250
@@ -118,7 +124,7 @@ AppWindow {
             Layout.fillWidth: true
             Layout.margins: 12
             Item { Layout.fillWidth: true }
-            Btn { id: cancelButton; text: "Cancel"; kind: dialog.agent ? "danger" : "pill"; onClicked: Qt.exit(1) }
+            Btn { id: cancelButton; text: "Cancel"; kind: dialog.agent ? "danger" : "pill"; onClicked: Qt.exit(Rpc.local("auth_exit", { reason: "cancel" })) }
         }
     }
 }

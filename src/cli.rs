@@ -40,6 +40,22 @@ pub fn parse_auth_args(args: &[String]) -> serde_json::Value {
     serde_json::json!({"agent": agent, "command": command, "timeout": timeout.max(1)})
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuthDialogEnd {
+    Cancel,
+    Close { shown: bool },
+    Dismissed,
+    StartFailed,
+}
+
+pub const fn auth_exit_code(end: AuthDialogEnd) -> Option<u8> {
+    match end {
+        AuthDialogEnd::Cancel | AuthDialogEnd::Close { shown: true } => Some(1),
+        AuthDialogEnd::Close { shown: false } => None,
+        AuthDialogEnd::Dismissed | AuthDialogEnd::StartFailed => Some(0),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -115,5 +131,25 @@ mod tests {
             ])),
             Launch::QuickFill
         );
+    }
+
+    #[test]
+    fn auth_exit_cancels_only_on_user_action() {
+        assert_eq!(auth_exit_code(AuthDialogEnd::Cancel), Some(1));
+        assert_eq!(
+            auth_exit_code(AuthDialogEnd::Close { shown: true }),
+            Some(1)
+        );
+    }
+
+    #[test]
+    fn auth_exit_ignores_close_before_first_frame() {
+        assert_eq!(auth_exit_code(AuthDialogEnd::Close { shown: false }), None);
+    }
+
+    #[test]
+    fn auth_exit_is_zero_when_not_user_driven() {
+        assert_eq!(auth_exit_code(AuthDialogEnd::Dismissed), Some(0));
+        assert_eq!(auth_exit_code(AuthDialogEnd::StartFailed), Some(0));
     }
 }
