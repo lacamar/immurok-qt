@@ -16,7 +16,7 @@ Item {
     property alias subtitleItem: sub
     default property alias suffix: suf.data
     Layout.fillWidth: true
-    implicitHeight: Math.max(56, inner.implicitHeight + 20)
+    implicitHeight: Math.max(52, inner.implicitHeight + 24)
 
     TapHandler {
         enabled: row.clickable
@@ -26,8 +26,8 @@ Item {
     RowLayout {
         id: inner
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
         spacing: 12
 
         RowLayout {

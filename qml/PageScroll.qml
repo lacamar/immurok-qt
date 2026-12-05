@@ -12,9 +12,9 @@ ScrollView {
 
     ColumnLayout {
         id: col
-        x: 24
         y: 24
-        width: scroll.availableWidth - 48
-        spacing: 22
+        width: Math.min(scroll.availableWidth - 48, Theme.contentMaxWidth)
+        x: (scroll.availableWidth - width) / 2
+        spacing: 20
     }
 }

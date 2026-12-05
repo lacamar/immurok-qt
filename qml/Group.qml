@@ -13,14 +13,20 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
+        spacing: 8
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignBottom
             spacing: 2
             Txt {
                 Layout.fillWidth: true
                 text: group.title
+                small: true
+                dim: true
                 strong: true
-                font.pixelSize: 16
+                topPadding: 4
+                Accessible.role: Accessible.Heading
+                Accessible.name: text
             }
             Txt {
                 Layout.fillWidth: true
@@ -32,18 +38,19 @@ ColumnLayout {
         }
         RowLayout {
             id: actions
+            Layout.alignment: Qt.AlignBottom
             spacing: 6
         }
     }
 
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: box.implicitHeight - 1
-        radius: Theme.radius
+        implicitHeight: box.implicitHeight - (group.boxed ? 1 : 0)
+        radius: Theme.radiusMedium
         color: group.boxed ? Theme.card : "transparent"
         border.color: Theme.border
         border.width: group.boxed ? 1 : 0
-        clip: true
+        clip: group.boxed
         ColumnLayout {
             id: box
             width: parent.width

@@ -3,10 +3,10 @@ import QtQuick.Layouts
 
 Rectangle {
     id: card
-    property int pad: 14
-    property int spacing: 6
+    property int pad: 12
+    property int spacing: 8
     default property alias content: col.data
-    radius: Theme.radius
+    radius: Theme.radiusMedium
     color: Theme.card
     border.color: Theme.border
     border.width: 1
