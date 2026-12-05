@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import com.immurok.settings
 
@@ -7,18 +6,21 @@ AppWindow {
     id: dialog
     readonly property var args: Rpc.local("auth_args")
     readonly property bool agent: args.agent === true
+    readonly property string command: agent ? Util.oneLine(args.command || "", 300) : ""
     readonly property int total: args.timeout
     property real remaining: total
     property int whole: total
     property double startedAt: Date.now()
     property bool shown: false
+    readonly property real contentWidth: Math.max(heading.implicitWidth,
+        Math.min(commandMetrics.advanceWidth + 20, commandMetrics.averageCharacterWidth * 64))
 
     title: "immurok"
     visible: true
-    width: agent ? 560 : 340
+    width: layout.implicitWidth
     height: layout.implicitHeight
-    minimumWidth: width
-    maximumWidth: width
+    minimumWidth: layout.implicitWidth
+    maximumWidth: layout.implicitWidth
     minimumHeight: layout.implicitHeight
     maximumHeight: layout.implicitHeight
 
@@ -27,6 +29,13 @@ AppWindow {
         const code = Rpc.local("auth_exit", { reason: "close", shown: dialog.shown })
         if (code === null) close.accepted = false
         else Qt.exit(code)
+    }
+
+    TextMetrics {
+        id: commandMetrics
+        font.family: Theme.mono
+        font.pixelSize: 12
+        text: dialog.command
     }
 
     Timer {
@@ -56,75 +65,135 @@ AppWindow {
 
     ColumnLayout {
         id: layout
-        width: parent.width
         spacing: 0
 
         ColumnLayout {
-            Layout.fillWidth: true
-            Layout.margins: 28
-            Layout.bottomMargin: 12
-            spacing: 12
+            Layout.margins: 24
+            Layout.bottomMargin: 16
+            Layout.preferredWidth: dialog.contentWidth
+            spacing: 14
 
-            Icon {
+            Item {
                 Layout.alignment: Qt.AlignHCenter
-                name: dialog.agent ? "key" : "fingerprint"
-                size: 56
-                color: dialog.agent ? Theme.primary : Theme.dim
+                implicitWidth: 72
+                implicitHeight: 72
+
+                Rectangle {
+                    id: pulse
+                    anchors.centerIn: parent
+                    width: parent.width
+                    height: width
+                    radius: width / 2
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.primary
+                    SequentialAnimation on scale {
+                        loops: Animation.Infinite
+                        NumberAnimation { from: 0.7; to: 1; duration: 1100; easing.type: Easing.OutCubic }
+                        PauseAnimation { duration: 300 }
+                    }
+                    opacity: 1.15 - pulse.scale
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 52
+                    height: width
+                    radius: width / 2
+                    color: Theme.accentFill
+                }
+                Icon {
+                    anchors.centerIn: parent
+                    name: dialog.agent ? "key" : "fingerprint"
+                    size: 32
+                    color: Theme.primary
+                }
             }
             Txt {
+                id: heading
                 Layout.alignment: Qt.AlignHCenter
+                wrapMode: Text.NoWrap
                 text: dialog.agent ? "Agent authorization request" : "Fingerprint authentication"
                 strong: true
-                font.pixelSize: 22
+                font.pixelSize: 18
             }
             Txt {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.maximumWidth: 300
+                Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 dim: true
                 text: dialog.agent ? "The agent is requesting permission to run a command. Touch fingerprint to approve:"
                     : "Touch the fingerprint sensor to authenticate"
             }
-            Card {
-                visible: dialog.agent && dialog.args.command !== ""
+            Rectangle {
+                visible: dialog.command !== ""
                 Layout.fillWidth: true
-                pad: 8
+                implicitHeight: commandText.implicitHeight + 20
+                radius: Theme.radiusSmall
+                color: Theme.chipBackground
+                border.color: Theme.border
                 TextEdit {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 6
-                    Layout.rightMargin: 6
+                    id: commandText
+                    anchors.fill: parent
+                    anchors.margins: 10
                     readOnly: true
                     selectByMouse: true
                     textFormat: TextEdit.PlainText
-                    wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
-                    font.family: Theme.mono
-                    font.pixelSize: 13
+                    wrapMode: TextEdit.WrapAnywhere
+                    font: commandMetrics.font
                     color: Theme.fg
-                    text: Util.oneLine(dialog.args.command || "", 300)
+                    selectionColor: Theme.accentFill
+                    selectedTextColor: Theme.fg
+                    text: dialog.command
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: "Command"
+                    Accessible.description: text
                 }
             }
-            BusyIndicator { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 4; running: true; implicitWidth: 24; implicitHeight: 24 }
+            RowLayout {
+                visible: dialog.agent
+                Layout.fillWidth: true
+                spacing: 10
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: 10
+                    readonly property real fraction: dialog.remaining / dialog.total
+                    Accessible.role: Accessible.ProgressBar
+                    Accessible.name: dialog.whole + " seconds left"
+                    Rectangle {
+                        id: track
+                        anchors.fill: parent
+                        radius: height / 2
+                        color: Theme.chipBackground
+                    }
+                    Rectangle {
+                        visible: parent.fraction > 0
+                        width: Math.max(height, track.width * Math.min(1, parent.fraction))
+                        height: parent.height
+                        radius: height / 2
+                        color: parent.fraction <= 0.25 ? Theme.danger : parent.fraction <= 0.5 ? Theme.warning : Theme.primary
+                        Behavior on width { NumberAnimation { duration: Theme.animMedium } }
+                    }
+                }
+                Txt {
+                    id: countdown
+                    Layout.preferredWidth: countdownMetrics.advanceWidth
+                    horizontalAlignment: Text.AlignRight
+                    text: dialog.whole + "s"
+                    small: true
+                    dim: true
+                    font.family: Theme.mono
+                    TextMetrics { id: countdownMetrics; font: countdown.font; text: dialog.total + "s" }
+                }
+            }
         }
 
-        RowLayout {
-            visible: dialog.agent
-            Layout.fillWidth: true
-            Layout.leftMargin: 28
-            Layout.rightMargin: 28
-            Layout.topMargin: 4
-            Layout.bottomMargin: 8
-            spacing: 8
-            Bar { Layout.fillWidth: true; implicitHeight: 8; fraction: dialog.remaining / dialog.total }
-            Txt { Layout.preferredWidth: 36; text: dialog.whole + "s"; small: true; dim: true; horizontalAlignment: Text.AlignRight }
-        }
-
-        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.margins: 12
+            Layout.margins: 14
+            spacing: 10
             Item { Layout.fillWidth: true }
-            Btn { id: cancelButton; text: "Cancel"; kind: dialog.agent ? "danger" : "pill"; onClicked: Qt.exit(Rpc.local("auth_exit", { reason: "cancel" })) }
+            Btn { id: cancelButton; text: "Cancel"; kind: dialog.agent ? "danger" : "default"; onClicked: Qt.exit(Rpc.local("auth_exit", { reason: "cancel" })) }
         }
     }
 }
