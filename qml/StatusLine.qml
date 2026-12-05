@@ -6,7 +6,7 @@ Rectangle {
     id: line
     property string kind: "hidden"
     property string text
-    readonly property color toneColor: kind === "done" ? Theme.success : kind === "error" ? Theme.danger : Theme.dim
+    readonly property color toneColor: kind === "done" ? Theme.success : kind === "error" ? Theme.danger : Theme.textSecondary
     visible: kind !== "hidden"
     Layout.alignment: Qt.AlignHCenter
     implicitWidth: row.implicitWidth + 20

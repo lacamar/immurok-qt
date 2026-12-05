@@ -90,7 +90,7 @@ Group {
     SettingRow {
         title: fw.statusTitle
         subtitle: fw.phase === "ready" ? fw.notes : ""
-        titleTone: fw.outdated ? Theme.error : Theme.fg
+        titleTone: fw.outdated ? Theme.danger : Theme.textPrimary
     }
     ColumnLayout {
         visible: fw.phase === "updating"
@@ -98,6 +98,6 @@ Group {
         Layout.margins: 14
         spacing: 6
         Bar { Layout.fillWidth: true; implicitHeight: 18; fraction: fw.fraction; label: Math.round(fw.fraction * 100) + " %" }
-        Txt { text: "Do not power off the device."; tone: Theme.error; small: true }
+        Txt { text: "Do not power off the device."; tone: Theme.danger; small: true }
     }
 }

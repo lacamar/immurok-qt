@@ -17,10 +17,10 @@ Switch {
         x: control.leftPadding
         y: (control.height - height) / 2
         radius: height / 2
-        color: control.checked ? Theme.primary : Qt.alpha(Theme.fg, control.hovered ? 0.24 : 0.18)
+        color: control.checked ? Theme.accent : Qt.alpha(Theme.textPrimary, control.hovered ? 0.24 : 0.18)
         opacity: control.enabled ? 1 : 0.45
         border.width: control.visualFocus ? 2 : 0
-        border.color: Theme.fg
+        border.color: Theme.textPrimary
         Behavior on color { ColorAnimation { duration: 120 } }
 
         Rectangle {

@@ -122,14 +122,14 @@ AppWindow {
                         Layout.topMargin: index === 0 ? 8 : 0
                         implicitHeight: 40
                         radius: 8
-                        color: win.pageIndex === index ? Theme.accentFill : navHover.hovered ? Theme.hoverFill : "transparent"
+                        color: win.pageIndex === index ? Theme.accentSoft : navHover.hovered ? Theme.hover : "transparent"
                         HoverHandler { id: navHover }
                         TapHandler { onTapped: win.pageIndex = nav.index }
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             spacing: 12
-                            Icon { name: nav.modelData.icon; size: 18; color: win.pageIndex === nav.index ? Theme.primary : Theme.fg }
+                            Icon { name: nav.modelData.icon; size: 18; color: win.pageIndex === nav.index ? Theme.accent : Theme.textPrimary }
                             Txt { Layout.fillWidth: true; text: nav.modelData.label; wrapMode: Text.NoWrap; strong: win.pageIndex === nav.index }
                         }
                     }

@@ -47,7 +47,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: box.implicitHeight - (group.boxed ? 1 : 0)
         radius: Theme.radiusMedium
-        color: group.boxed ? Theme.card : "transparent"
+        color: group.boxed ? Theme.surfaceSunken : "transparent"
         border.color: Theme.border
         border.width: group.boxed ? 1 : 0
         clip: group.boxed

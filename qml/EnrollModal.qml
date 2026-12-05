@@ -165,7 +165,7 @@ Modal {
             Layout.fillWidth: true
             pad: 18
             spacing: 10
-            color: modal.overlap ? Qt.alpha(Theme.warning, 0.25) : Theme.card
+            color: modal.overlap ? Qt.alpha(Theme.warning, 0.25) : Theme.surfaceSunken
             transform: Translate { x: modal.shakeX }
             Txt { Layout.fillWidth: true; text: modal.stepHint; strong: true; font.pixelSize: 18; horizontalAlignment: Text.AlignHCenter }
             Txt {
@@ -186,7 +186,7 @@ Modal {
                 Layout.fillWidth: true
                 visible: modal.errorText !== ""
                 text: modal.errorText
-                tone: Theme.error
+                tone: Theme.danger
                 horizontalAlignment: Text.AlignHCenter
             }
         }

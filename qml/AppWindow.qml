@@ -10,23 +10,22 @@ ApplicationWindow {
     color: Theme.surface
     palette {
         window: Theme.surface
-        windowText: Theme.fg
-        base: Theme.surfaceVariant
+        windowText: Theme.textPrimary
+        base: Theme.surfaceSunken
         alternateBase: Theme.surface
-        text: Theme.fg
-        button: Theme.surfaceVariant
-        buttonText: Theme.fg
-        highlight: Theme.primary
-        highlightedText: Theme.primaryFg
-        placeholderText: Theme.dim
-        mid: Theme.outline
+        text: Theme.textPrimary
+        button: Theme.surfaceSunken
+        buttonText: Theme.textPrimary
+        highlight: Theme.accent
+        highlightedText: Theme.accentFg
+        placeholderText: Theme.textSecondary
+        mid: Theme.border
         midlight: Theme.border
         light: Theme.surface
-        dark: Theme.outline
-        shadow: Theme.shadow
-        toolTipBase: Theme.surfaceVariant
-        toolTipText: Theme.fg
-        link: Theme.primary
+        dark: Theme.border
+        toolTipBase: Theme.surfaceSunken
+        toolTipText: Theme.textPrimary
+        link: Theme.accent
     }
 
     function closeOverlays() {

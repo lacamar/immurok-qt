@@ -140,12 +140,12 @@ Modal {
                 Layout.preferredHeight: 40
                 Layout.alignment: Qt.AlignTop
                 radius: 20
-                color: stepRow.phase === "done" ? Qt.alpha(Theme.success, 0.15) : stepRow.phase === "active" ? Qt.alpha(Theme.primary, 0.15) : Qt.alpha(Theme.primary, 0.06)
+                color: stepRow.phase === "done" ? Qt.alpha(Theme.success, 0.15) : stepRow.phase === "active" ? Qt.alpha(Theme.accent, 0.15) : Qt.alpha(Theme.accent, 0.06)
                 Icon {
                     anchors.centerIn: parent
                     name: stepRow.phase === "done" ? "check" : stepRow.icon
                     size: 18
-                    color: stepRow.phase === "done" ? Theme.success : stepRow.phase === "active" ? Theme.primary : Qt.alpha(Theme.fg, 0.55)
+                    color: stepRow.phase === "done" ? Theme.success : stepRow.phase === "active" ? Theme.accent : Qt.alpha(Theme.textPrimary, 0.55)
                 }
             }
             ColumnLayout {
@@ -180,7 +180,7 @@ Modal {
         Layout.fillWidth: true
         spacing: 8
         BusyIndicator { visible: modal.working; running: visible; implicitWidth: 18; implicitHeight: 18 }
-        Icon { visible: !modal.working; name: "info"; size: 16; color: Theme.dim }
+        Icon { visible: !modal.working; name: "info"; size: 16; color: Theme.textSecondary }
         Txt { Layout.fillWidth: true; text: modal.footer; small: true; dim: true }
     }
 

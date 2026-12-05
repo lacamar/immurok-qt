@@ -81,7 +81,7 @@ Item {
     Component.onDestruction: closeStream()
 
     function levelColor(level) {
-        return level === "error" ? Theme.error : level === "warn" ? Theme.warning : level === "dim" ? Theme.dim : Theme.fg
+        return level === "error" ? Theme.danger : level === "warn" ? Theme.warning : level === "dim" ? Theme.textSecondary : Theme.textPrimary
     }
 
     ColumnLayout {
@@ -104,7 +104,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: Theme.card
+            color: Theme.surfaceSunken
             border.color: Theme.border
             radius: 8
             clip: true

@@ -9,7 +9,7 @@ Rectangle {
     implicitWidth: row.implicitWidth + 16
     implicitHeight: 22
     radius: height / 2
-    color: tone === "" ? Qt.alpha(Theme.fg, 0.08) : Qt.alpha(mark.color, 0.16)
+    color: tone === "" ? Qt.alpha(Theme.textPrimary, 0.08) : Qt.alpha(mark.color, 0.16)
     visible: text.length > 0
     Accessible.role: Accessible.StaticText
     Accessible.name: text
@@ -27,7 +27,7 @@ Rectangle {
         }
         Text {
             text: root.text
-            color: root.tone === "" ? Theme.dim : mark.color
+            color: root.tone === "" ? Theme.textSecondary : mark.color
             font.pixelSize: 11
             font.weight: Font.DemiBold
             anchors.verticalCenter: parent.verticalCenter

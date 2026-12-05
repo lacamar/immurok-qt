@@ -7,7 +7,7 @@ Item {
     readonly property color color: tone === "success" ? Theme.success
         : tone === "warning" ? Theme.warning
         : tone === "danger" ? Theme.danger
-        : tone === "accent" ? Theme.primary : Theme.dim
+        : tone === "accent" ? Theme.accent : Theme.textSecondary
 
     implicitWidth: size
     implicitHeight: size

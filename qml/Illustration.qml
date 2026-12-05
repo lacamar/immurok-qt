@@ -59,7 +59,7 @@ Item {
         }
 
         function bottomFace(ctx, cx, cy, s, ripple) {
-            const fg = Theme.fg, sec = Qt.alpha(Theme.fg, 0.55)
+            const fg = Theme.textPrimary, sec = Qt.alpha(Theme.textPrimary, 0.55)
             const r = s * 0.22, inset = s * 0.06, x = cx - s / 2, y = cy - s / 2
             ctx.lineWidth = 2
             ctx.strokeStyle = fg
@@ -76,9 +76,9 @@ Item {
             const by = cy + s * 0.25, br = s * 0.11 / 2
             if (ripple !== null) {
                 ctx.lineWidth = 2
-                ctx.strokeStyle = Qt.alpha(Theme.primary, (1 - ripple) * 0.9)
+                ctx.strokeStyle = Qt.alpha(Theme.accent, (1 - ripple) * 0.9)
                 circle(ctx, cx, by, br * (1 + ripple * 2.2)); ctx.stroke()
-                ctx.fillStyle = Qt.alpha(Theme.primary, 0.25)
+                ctx.fillStyle = Qt.alpha(Theme.accent, 0.25)
                 circle(ctx, cx, by, br); ctx.fill()
             }
             ctx.lineWidth = 2
@@ -87,7 +87,7 @@ Item {
         }
 
         function topFace(ctx, cx, cy, s, glow, led) {
-            const fg = Theme.fg, sec = Qt.alpha(Theme.fg, 0.55)
+            const fg = Theme.textPrimary, sec = Qt.alpha(Theme.textPrimary, 0.55)
             const r = s * 0.24, sensor = s * 0.32, x = cx - s / 2, y = cy - s / 2
             ctx.lineWidth = 2
             ctx.strokeStyle = fg
@@ -125,26 +125,26 @@ Item {
             ctx.lineWidth = 2
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
-            ctx.strokeStyle = Theme.fg
+            ctx.strokeStyle = Theme.textPrimary
             ctx.stroke()
             ctx.beginPath()
             ctx.arc(cx, padY - w * 0.12, w * 0.3, 20 * Math.PI / 180, 160 * Math.PI / 180)
             ctx.lineWidth = 1.2
-            ctx.strokeStyle = Qt.alpha(Theme.fg, 0.55)
+            ctx.strokeStyle = Qt.alpha(Theme.textPrimary, 0.55)
             ctx.stroke()
             ctx.lineCap = "butt"
         }
 
         function bluetoothMock(ctx, x, y, w, h) {
             ctx.lineWidth = 2
-            ctx.strokeStyle = Theme.fg
+            ctx.strokeStyle = Theme.textPrimary
             rr(ctx, x, y, w, h, 10); ctx.stroke()
             ctx.lineWidth = 1
-            ctx.strokeStyle = Qt.alpha(Theme.fg, 0.55)
+            ctx.strokeStyle = Qt.alpha(Theme.textPrimary, 0.55)
             for (let i = 0; i < 3; i++) { circle(ctx, x + 13.5 + i * 12, y + 11.5, 3.5); ctx.stroke() }
             ctx.lineWidth = 1.2
             rr(ctx, x + 10, y + 51, w - 20, 30, 6); ctx.stroke()
-            ctx.strokeStyle = Theme.primary
+            ctx.strokeStyle = Theme.accent
             rr(ctx, x + 112, y + 55, 66, 22, 11); ctx.stroke()
         }
 
@@ -152,7 +152,7 @@ Item {
             ctx.lineWidth = 1.5
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
-            ctx.strokeStyle = Qt.alpha(Theme.fg, 0.55)
+            ctx.strokeStyle = Qt.alpha(Theme.textPrimary, 0.55)
             ctx.beginPath()
             ctx.moveTo(fx, fy); ctx.lineTo(tx, ty)
             ctx.moveTo(tx - 7, ty - 6); ctx.lineTo(tx, ty); ctx.lineTo(tx - 7, ty + 6)
@@ -179,7 +179,7 @@ Item {
 
     Txt { visible: root.scene === "bluetooth"; x: 18; y: 66; text: "Bluetooth"; small: true; strong: true }
     Txt { visible: root.scene === "bluetooth"; x: 26; y: 100; text: "immurok IK-1"; small: true; strong: true }
-    Txt { visible: root.scene === "bluetooth"; x: 126; y: 101; text: "Connect"; small: true; strong: true; tone: Theme.primary }
+    Txt { visible: root.scene === "bluetooth"; x: 126; y: 101; text: "Connect"; small: true; strong: true; tone: Theme.accent }
     Txt {
         visible: root.scene !== "bluetooth"
         x: 20

@@ -48,9 +48,9 @@ PageScroll {
                 : page.snapshot.isolated === true ? "Isolated daemon — running as its own system user"
                 : page.snapshot.isolated === false ? "NOT isolated — the daemon runs as your user; any of your processes can pass sudo. Run `make install`."
                 : "Isolation unknown — daemon not reachable"
-            subtitleTone: page.snapshot === null ? Theme.dim
+            subtitleTone: page.snapshot === null ? Theme.textSecondary
                 : page.snapshot.isolated === true ? Theme.success
-                : page.snapshot.isolated === false ? Theme.error : Theme.dim
+                : page.snapshot.isolated === false ? Theme.danger : Theme.textSecondary
             Chip {
                 text: page.snapshot === null ? "" : page.snapshot.isolated === true ? "Isolated" : page.snapshot.isolated === false ? "Not isolated" : "Unknown"
                 tone: page.snapshot === null ? "" : page.snapshot.isolated === true ? "success" : page.snapshot.isolated === false ? "danger" : "warning"
@@ -100,7 +100,7 @@ PageScroll {
                 : !lock.exists ? lock.path + " does not exist"
                 : lock.present ? lock.path + " includes pam_immurok"
                 : lock.path + " does not include pam_immurok — fingerprint cannot unlock the lock screen"
-            subtitleTone: lock === null ? Theme.dim : lock.present ? Theme.success : Theme.error
+            subtitleTone: lock === null ? Theme.textSecondary : lock.present ? Theme.success : Theme.danger
             Chip {
                 text: lockRow.lock === null ? "" : lockRow.lock.present ? "Active" : "Inactive"
                 tone: lockRow.lock === null ? "" : lockRow.lock.present ? "success" : "danger"

@@ -8,8 +8,8 @@ Item {
     property bool subtitleMono: false
     property int subtitleSize: 12
     property bool subtitleBold: false
-    property color subtitleTone: Theme.dim
-    property color titleTone: Theme.fg
+    property color subtitleTone: Theme.textSecondary
+    property color titleTone: Theme.textPrimary
     property bool clickable: false
     signal activated
     property alias prefix: pre.data

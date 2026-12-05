@@ -131,10 +131,10 @@ AppWindow {
             implicitHeight: 36
             leftPadding: 32
             rightPadding: 12
-            color: Theme.fg
-            placeholderTextColor: Theme.dim
-            selectionColor: Theme.accentFill
-            selectedTextColor: Theme.fg
+            color: Theme.textPrimary
+            placeholderTextColor: Theme.textSecondary
+            selectionColor: Theme.accentSoft
+            selectedTextColor: Theme.textPrimary
             font.pixelSize: 13
             background: Rectangle {
                 radius: height / 2
@@ -144,7 +144,7 @@ AppWindow {
                 Icon {
                     name: "search"
                     size: 15
-                    color: Theme.dim
+                    color: Theme.textSecondary
                     anchors.left: parent.left
                     anchors.leftMargin: 11
                     anchors.verticalCenter: parent.verticalCenter
@@ -163,7 +163,7 @@ AppWindow {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: Math.min(320, Math.max(list.contentHeight, 44))
-            color: Theme.card
+            color: Theme.surfaceSunken
             border.color: Theme.border
             radius: Theme.radiusMedium
             clip: true
@@ -182,7 +182,7 @@ AppWindow {
                     width: list.width
                     height: 52
                     radius: Theme.radiusSmall
-                    color: panel.selected === index ? Theme.accentFill : "transparent"
+                    color: panel.selected === index ? Theme.accentSoft : "transparent"
                     ColumnLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 14

@@ -113,7 +113,7 @@ Item {
         anchors.centerIn: parent
         visible: page.view === "disconnected"
         spacing: 10
-        Icon { Layout.alignment: Qt.AlignHCenter; name: "bluetooth-off"; size: 64; color: Theme.dim }
+        Icon { Layout.alignment: Qt.AlignHCenter; name: "bluetooth-off"; size: 64; color: Theme.textSecondary }
         Txt { Layout.alignment: Qt.AlignHCenter; text: "Device not connected"; strong: true; font.pixelSize: 22 }
         Txt { Layout.alignment: Qt.AlignHCenter; text: "Connect the device to manage fingerprints."; dim: true }
     }
@@ -146,7 +146,7 @@ Item {
                         width: 176
                         spacing: 8
                         HoverHandler { id: hover }
-                        Icon { Layout.alignment: Qt.AlignHCenter; name: "fingerprint"; size: 40; color: Theme.primary }
+                        Icon { Layout.alignment: Qt.AlignHCenter; name: "fingerprint"; size: 40; color: Theme.accent }
                         Item {
                             Layout.fillWidth: true
                             implicitHeight: 30
@@ -202,10 +202,10 @@ Item {
                     onClicked: page.add(page.info.first_free)
                     contentItem: ColumnLayout {
                         spacing: 6
-                        Icon { Layout.alignment: Qt.AlignHCenter; name: "add"; size: 40; color: Theme.fg }
+                        Icon { Layout.alignment: Qt.AlignHCenter; name: "add"; size: 40; color: Theme.textPrimary }
                         Txt { Layout.alignment: Qt.AlignHCenter; text: "Add Fingerprint" }
                     }
-                    background: Rectangle { radius: Theme.radius; color: "transparent"; border.color: Theme.border; border.width: 1 }
+                    background: Rectangle { radius: Theme.radiusMedium; color: "transparent"; border.color: Theme.border; border.width: 1 }
                 }
             }
         }

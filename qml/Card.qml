@@ -7,7 +7,7 @@ Rectangle {
     property int spacing: 8
     default property alias content: col.data
     radius: Theme.radiusMedium
-    color: Theme.card
+    color: Theme.surfaceSunken
     border.color: Theme.border
     border.width: 1
     implicitHeight: col.implicitHeight + pad * 2

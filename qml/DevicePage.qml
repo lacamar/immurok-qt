@@ -132,9 +132,9 @@ PageScroll {
                             Layout.preferredWidth: 1
                             Layout.fillHeight: true
                             spacing: 6
-                            Icon { Layout.alignment: Qt.AlignHCenter; name: "computer"; size: 36; color: modelData.bound ? Theme.primary : Theme.fg }
+                            Icon { Layout.alignment: Qt.AlignHCenter; name: "computer"; size: 36; color: modelData.bound ? Theme.accent : Theme.textPrimary }
                             Txt { Layout.alignment: Qt.AlignHCenter; text: "Host " + modelData.n; strong: true; font.pixelSize: 16 }
-                            Txt { Layout.alignment: Qt.AlignHCenter; visible: modelData.thisComputer; text: "This computer"; small: true; tone: Theme.primary }
+                            Txt { Layout.alignment: Qt.AlignHCenter; visible: modelData.thisComputer; text: "This computer"; small: true; tone: Theme.accent }
                             Chip { Layout.alignment: Qt.AlignHCenter; text: modelData.bound ? "Linked" : "Not linked"; tone: modelData.bound ? "success" : "" }
                             Btn {
                                 Layout.alignment: Qt.AlignHCenter

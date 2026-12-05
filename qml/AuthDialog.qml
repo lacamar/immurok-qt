@@ -86,7 +86,7 @@ AppWindow {
                     radius: width / 2
                     color: "transparent"
                     border.width: 2
-                    border.color: Theme.primary
+                    border.color: Theme.accent
                     SequentialAnimation on scale {
                         loops: Animation.Infinite
                         NumberAnimation { from: 0.7; to: 1; duration: 1100; easing.type: Easing.OutCubic }
@@ -99,13 +99,13 @@ AppWindow {
                     width: 52
                     height: width
                     radius: width / 2
-                    color: Theme.accentFill
+                    color: Theme.accentSoft
                 }
                 Icon {
                     anchors.centerIn: parent
                     name: dialog.agent ? "key" : "fingerprint"
                     size: 32
-                    color: Theme.primary
+                    color: Theme.accent
                 }
             }
             Txt {
@@ -139,9 +139,9 @@ AppWindow {
                     textFormat: TextEdit.PlainText
                     wrapMode: TextEdit.WrapAnywhere
                     font: commandMetrics.font
-                    color: Theme.fg
-                    selectionColor: Theme.accentFill
-                    selectedTextColor: Theme.fg
+                    color: Theme.textPrimary
+                    selectionColor: Theme.accentSoft
+                    selectedTextColor: Theme.textPrimary
                     text: dialog.command
                     Accessible.role: Accessible.StaticText
                     Accessible.name: "Command"
@@ -169,7 +169,7 @@ AppWindow {
                         width: Math.max(height, track.width * Math.min(1, parent.fraction))
                         height: parent.height
                         radius: height / 2
-                        color: parent.fraction <= 0.25 ? Theme.danger : parent.fraction <= 0.5 ? Theme.warning : Theme.primary
+                        color: parent.fraction <= 0.25 ? Theme.danger : parent.fraction <= 0.5 ? Theme.warning : Theme.accent
                         Behavior on width { NumberAnimation { duration: Theme.animMedium } }
                     }
                 }

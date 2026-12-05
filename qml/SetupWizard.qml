@@ -176,7 +176,7 @@ AppWindow {
         property string heading
         default property alias body: bodyBox.data
         spacing: 16
-        Icon { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 24; name: wiz.meta[frame.stepName].icon; size: 40; color: Theme.primary }
+        Icon { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 24; name: wiz.meta[frame.stepName].icon; size: 40; color: Theme.accent }
         Txt { Layout.alignment: Qt.AlignHCenter; text: frame.heading; strong: true; font.pixelSize: 24 }
         ColumnLayout { id: bodyBox; Layout.fillWidth: true; Layout.leftMargin: 32; Layout.rightMargin: 32; spacing: 14 }
         Item { Layout.fillHeight: true }
@@ -217,7 +217,7 @@ AppWindow {
                         Layout.rightMargin: 8
                         implicitHeight: 38
                         radius: 8
-                        color: wiz.current === index ? Theme.accentFill : "transparent"
+                        color: wiz.current === index ? Theme.accentSoft : "transparent"
                         TapHandler { onTapped: { if (stepRow.index !== wiz.current) { wiz.paused = true; wiz.goTo(stepRow.index) } } }
                         RowLayout {
                             anchors.fill: parent
@@ -256,7 +256,7 @@ AppWindow {
                             RowLayout {
                                 required property var modelData
                                 spacing: 10
-                                Icon { name: modelData[0]; size: 18; color: Theme.dim }
+                                Icon { name: modelData[0]; size: 18; color: Theme.textSecondary }
                                 Txt { text: modelData[1] }
                             }
                         }
@@ -272,9 +272,9 @@ AppWindow {
                         visible: !wiz.snap.daemon_ok
                         Layout.fillWidth: true
                         spacing: 10
-                        Txt { Layout.alignment: Qt.AlignHCenter; text: "The immurok daemon is not running"; strong: true; tone: Theme.error }
+                        Txt { Layout.alignment: Qt.AlignHCenter; text: "The immurok daemon is not running"; strong: true; tone: Theme.danger }
                         Txt { Layout.alignment: Qt.AlignHCenter; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: wiz.snap.daemon_err; small: true; dim: true }
-                        TextEdit { Layout.alignment: Qt.AlignHCenter; readOnly: true; selectByMouse: true; text: "sudo systemctl start immurok-daemon"; color: Theme.fg; font.family: Theme.mono }
+                        TextEdit { Layout.alignment: Qt.AlignHCenter; readOnly: true; selectByMouse: true; text: "sudo systemctl start immurok-daemon"; color: Theme.textPrimary; font.family: Theme.mono }
                     }
                     ColumnLayout {
                         visible: wiz.snap.daemon_ok
@@ -346,7 +346,7 @@ AppWindow {
                             RowLayout {
                                 required property var modelData
                                 spacing: 8
-                                Icon { name: modelData.ok ? "check" : "close"; size: 16; color: modelData.ok ? Theme.success : Theme.error }
+                                Icon { name: modelData.ok ? "check" : "close"; size: 16; color: modelData.ok ? Theme.success : Theme.danger }
                                 Txt { text: modelData.ok ? modelData.yes : modelData.no }
                             }
                         }

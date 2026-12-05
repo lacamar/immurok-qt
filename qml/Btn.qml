@@ -8,12 +8,12 @@ Button {
     property real iconSize: 16
     readonly property bool iconOnly: text === "" && iconName !== ""
     readonly property bool filled: kind === "accent" || kind === "pill" || kind === "danger"
-    readonly property color fill: kind === "accent" || kind === "pill" ? Theme.primary
-        : kind === "danger" ? Theme.error
-        : kind === "flat" ? "transparent" : Qt.alpha(Theme.fg, 0.08)
-    readonly property color textTone: kind === "accent" || kind === "pill" ? Theme.primaryFg
-        : kind === "danger" ? Theme.errorFg
-        : kind === "flat" && !iconOnly ? Theme.primary : Theme.fg
+    readonly property color fill: kind === "accent" || kind === "pill" ? Theme.accent
+        : kind === "danger" ? Theme.danger
+        : kind === "flat" ? "transparent" : Qt.alpha(Theme.textPrimary, 0.08)
+    readonly property color textTone: kind === "accent" || kind === "pill" ? Theme.accentFg
+        : kind === "danger" ? Theme.dangerFg
+        : kind === "flat" && !iconOnly ? Theme.accent : Theme.textPrimary
     implicitHeight: 34
     implicitWidth: iconOnly ? 34 : Math.max(64, row.implicitWidth + (iconName !== "" ? 28 : 32))
     focusPolicy: Qt.StrongFocus
@@ -50,11 +50,11 @@ Button {
 
     background: Rectangle {
         radius: b.iconOnly ? 8 : height / 2
-        color: b.down ? (b.filled ? Qt.darker(b.fill, 1.15) : Qt.alpha(Theme.fg, 0.16))
-            : b.hovered && b.enabled ? (b.filled ? Qt.lighter(b.fill, 1.08) : Qt.alpha(Theme.fg, b.kind === "flat" ? 0.07 : 0.12))
+        color: b.down ? (b.filled ? Qt.darker(b.fill, 1.15) : Qt.alpha(Theme.textPrimary, 0.16))
+            : b.hovered && b.enabled ? (b.filled ? Qt.lighter(b.fill, 1.08) : Qt.alpha(Theme.textPrimary, b.kind === "flat" ? 0.07 : 0.12))
             : b.fill
         border.width: b.visualFocus ? 2 : 0
-        border.color: Theme.fg
+        border.color: Theme.textPrimary
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 

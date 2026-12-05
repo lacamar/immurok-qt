@@ -184,7 +184,7 @@ Modal {
         Layout.fillWidth: true
         visible: modal.errorText !== ""
         text: modal.errorText
-        tone: Theme.error
+        tone: Theme.danger
     }
 
     RowLayout {
