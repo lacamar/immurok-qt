@@ -1,0 +1,33 @@
+use std::process::Command;
+
+fn grab(scene: &str) -> String {
+    let png = std::env::temp_dir().join(format!(
+        "immurok-qt-grab-{}-{scene}.png",
+        std::process::id()
+    ));
+    let out = Command::new("timeout")
+        .args(["60", env!("CARGO_BIN_EXE_immurok-gui")])
+        .env("QT_QPA_PLATFORM", "offscreen")
+        .env("QT_LOGGING_TO_CONSOLE", "1")
+        .env("IMMUROK_QT_GRAB", &png)
+        .env("IMMUROK_QT_GRAB_SCENE", scene)
+        .output()
+        .unwrap();
+    let log =
+        String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{scene}: {log}");
+    assert!(
+        std::fs::metadata(&png).unwrap().len() > 0,
+        "{scene}: empty grab"
+    );
+    std::fs::remove_file(&png).unwrap();
+    log
+}
+
+#[test]
+fn restyled_scenes_render_without_qml_warnings() {
+    for scene in ["device", "features", "keys", "pam", "confirm"] {
+        let log = grab(scene);
+        assert!(!log.contains("qrc:/"), "{scene}: {log}");
+    }
+}

@@ -135,7 +135,7 @@ PageScroll {
                             Icon { Layout.alignment: Qt.AlignHCenter; name: "computer"; size: 36; color: modelData.bound ? Theme.primary : Theme.fg }
                             Txt { Layout.alignment: Qt.AlignHCenter; text: "Host " + modelData.n; strong: true; font.pixelSize: 16 }
                             Txt { Layout.alignment: Qt.AlignHCenter; visible: modelData.thisComputer; text: "This computer"; small: true; tone: Theme.primary }
-                            Txt { Layout.alignment: Qt.AlignHCenter; text: modelData.bound ? "● Linked" : "○ Not linked"; dim: true }
+                            Chip { Layout.alignment: Qt.AlignHCenter; text: modelData.bound ? "Linked" : "Not linked"; tone: modelData.bound ? "success" : "" }
                             Btn {
                                 Layout.alignment: Qt.AlignHCenter
                                 visible: modelData.action !== ""

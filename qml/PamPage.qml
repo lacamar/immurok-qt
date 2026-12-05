@@ -51,6 +51,10 @@ PageScroll {
             subtitleTone: page.snapshot === null ? Theme.dim
                 : page.snapshot.isolated === true ? Theme.success
                 : page.snapshot.isolated === false ? Theme.error : Theme.dim
+            Chip {
+                text: page.snapshot === null ? "" : page.snapshot.isolated === true ? "Isolated" : page.snapshot.isolated === false ? "Not isolated" : "Unknown"
+                tone: page.snapshot === null ? "" : page.snapshot.isolated === true ? "success" : page.snapshot.isolated === false ? "danger" : "warning"
+            }
         }
     }
 
@@ -75,7 +79,7 @@ PageScroll {
                 required property var modelData
                 title: modelData.label
                 subtitle: modelData.path
-                Txt { text: row.modelData.installed ? "Installed" : "Not installed"; dim: true }
+                Chip { text: row.modelData.installed ? "Installed" : "Not installed"; tone: row.modelData.installed ? "success" : "" }
                 Btn {
                     text: row.modelData.installed ? "Remove" : "Install"
                     enabled: !page.busy
@@ -89,6 +93,7 @@ PageScroll {
         title: "Lock screen"
         description: "The noctalia lock screen authenticates through this PAM service."
         SettingRow {
+            id: lockRow
             readonly property var lock: page.snapshot === null ? null : page.snapshot.lock_screen
             title: lock === null ? "noctalia" : "noctalia — " + lock.service
             subtitle: lock === null ? "Checking…"
@@ -96,6 +101,10 @@ PageScroll {
                 : lock.present ? lock.path + " includes pam_immurok"
                 : lock.path + " does not include pam_immurok — fingerprint cannot unlock the lock screen"
             subtitleTone: lock === null ? Theme.dim : lock.present ? Theme.success : Theme.error
+            Chip {
+                text: lockRow.lock === null ? "" : lockRow.lock.present ? "Active" : "Inactive"
+                tone: lockRow.lock === null ? "" : lockRow.lock.present ? "success" : "danger"
+            }
         }
     }
 }

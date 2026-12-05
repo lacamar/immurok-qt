@@ -27,8 +27,9 @@ PageScroll {
                 required property var modelData
                 title: modelData.title
                 subtitle: modelData.subtitle
-                Switch {
+                Toggle {
                     id: toggle
+                    label: row.modelData.title
                     Binding on checked {
                         value: page.available && page.win.dev.settings[row.modelData.key] === true
                         restoreMode: Binding.RestoreNone

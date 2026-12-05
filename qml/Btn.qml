@@ -6,11 +6,24 @@ Button {
     property string kind: "default"
     property string iconName: ""
     property real iconSize: 16
-    readonly property color textTone: kind === "accent" || kind === "pill" ? Theme.primaryFg : kind === "danger" ? Theme.errorFg : Theme.fg
+    readonly property bool iconOnly: text === "" && iconName !== ""
+    readonly property bool filled: kind === "accent" || kind === "pill" || kind === "danger"
+    readonly property color fill: kind === "accent" || kind === "pill" ? Theme.primary
+        : kind === "danger" ? Theme.error
+        : kind === "flat" ? "transparent" : Qt.alpha(Theme.fg, 0.08)
+    readonly property color textTone: kind === "accent" || kind === "pill" ? Theme.primaryFg
+        : kind === "danger" ? Theme.errorFg
+        : kind === "flat" && !iconOnly ? Theme.primary : Theme.fg
     implicitHeight: 34
-    implicitWidth: Math.max(34, row.implicitWidth + 28)
+    implicitWidth: iconOnly ? 34 : Math.max(64, row.implicitWidth + leftPadding + rightPadding)
+    leftPadding: iconOnly ? 0 : iconName !== "" ? 12 : 16
+    rightPadding: iconOnly ? 0 : 16
+    focusPolicy: Qt.StrongFocus
     hoverEnabled: true
     opacity: enabled ? 1 : 0.45
+    font.pixelSize: 13
+    font.weight: Font.DemiBold
+    Accessible.name: text
 
     contentItem: Item {
         implicitWidth: row.implicitWidth
@@ -30,23 +43,21 @@ Button {
                 visible: b.text !== ""
                 text: b.text
                 color: b.textTone
-                font.pixelSize: 14
+                font: b.font
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
     }
 
     background: Rectangle {
-        radius: b.kind === "pill" ? height / 2 : 8
-        color: {
-            const base = b.kind === "accent" || b.kind === "pill" ? Theme.primary
-                : b.kind === "danger" ? Theme.error
-                : b.kind === "flat" ? "transparent" : Theme.card
-            if (b.down) return Qt.darker(base === "transparent" ? Theme.hoverFill : base, 1.15)
-            if (b.hovered) return base === "transparent" ? Theme.hoverFill : Qt.lighter(base, 1.08)
-            return base
-        }
-        border.width: b.kind === "default" ? 1 : 0
-        border.color: Theme.border
+        radius: b.iconOnly ? 8 : height / 2
+        color: b.down ? (b.filled ? Qt.darker(b.fill, 1.15) : Qt.alpha(Theme.fg, 0.16))
+            : b.hovered && b.enabled ? (b.filled ? Qt.lighter(b.fill, 1.08) : Qt.alpha(Theme.fg, b.kind === "flat" ? 0.07 : 0.12))
+            : b.fill
+        border.width: b.visualFocus ? 2 : 0
+        border.color: Theme.primary
+        Behavior on color { ColorAnimation { duration: 120 } }
     }
+
+    HoverHandler { cursorShape: b.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
 }
