@@ -15,9 +15,7 @@ Button {
         : kind === "danger" ? Theme.errorFg
         : kind === "flat" && !iconOnly ? Theme.primary : Theme.fg
     implicitHeight: 34
-    implicitWidth: iconOnly ? 34 : Math.max(64, row.implicitWidth + leftPadding + rightPadding)
-    leftPadding: iconOnly ? 0 : iconName !== "" ? 12 : 16
-    rightPadding: iconOnly ? 0 : 16
+    implicitWidth: iconOnly ? 34 : Math.max(64, row.implicitWidth + (iconName !== "" ? 28 : 32))
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
     opacity: enabled ? 1 : 0.45
@@ -31,6 +29,7 @@ Button {
         Row {
             id: row
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: b.iconName !== "" && !b.iconOnly ? -2 : 0
             spacing: 6
             Icon {
                 visible: b.iconName !== ""
