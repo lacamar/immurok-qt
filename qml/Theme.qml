@@ -20,7 +20,7 @@ QtObject {
     readonly property color dangerFg: pick("mOnError", "#ffffff")
     function pick(key, fallback) { return colors[key] !== undefined ? colors[key] : fallback }
     readonly property color background: pick("mSurface", dark ? "#1c1c1f" : "#ffffff")
-    readonly property color sidebar: pick("mSurface", dark ? "#151517" : "#f4f4f6")
+    readonly property color sidebar: dark ? Qt.darker(background, 1.25) : Qt.tint(background, Qt.alpha(textPrimary, 0.04))
     readonly property color surfaceSunken: Qt.tint(background, Qt.alpha(textPrimary, 0.03))
     readonly property color textPrimary: pick("mOnSurface", dark ? "#f2f2f4" : "#1b1b20")
     readonly property color textSecondary: pick("mOnSurfaceVariant", dark ? "#a3a3ad" : "#63636d")
@@ -45,5 +45,6 @@ QtObject {
     readonly property int contentMaxWidth: 1100
     readonly property color scrim: Qt.rgba(0, 0, 0, dark ? 0.5 : 0.28)
     readonly property string mono: "monospace"
+    readonly property int animFast: 120
     readonly property int animMedium: 220
 }

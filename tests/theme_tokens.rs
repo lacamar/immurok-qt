@@ -19,6 +19,7 @@ fn theme_declares_software_factory_tokens() {
         "color danger:",
         "color dangerSoft:",
         "function tone(t)",
+        "int animFast:",
         "int radiusSmall:",
         "int radiusMedium:",
         "int radiusLarge:",
@@ -72,5 +73,27 @@ fn qml_uses_no_old_theme_tokens() {
                 path.display()
             );
         }
+    }
+}
+
+#[test]
+fn sidebar_uses_nav_items_with_status_at_bottom() {
+    let main = include_str!("../qml/MainWindow.qml");
+    assert!(main.contains("color: Theme.sidebar"));
+    let nav = main.find("NavItem {").expect("NavItem in sidebar");
+    let status = main
+        .find("SidebarStatus {")
+        .expect("SidebarStatus in sidebar");
+    assert!(nav < status, "status must sit below the nav items");
+    let item = include_str!("../qml/NavItem.qml");
+    for token in [
+        "Theme.accentSoft",
+        "Theme.accentText",
+        "Theme.focusRing",
+        "root.visualFocus",
+        "Font.DemiBold",
+        "Accessible.PageTab",
+    ] {
+        assert!(item.contains(token), "NavItem lacks {token}");
     }
 }

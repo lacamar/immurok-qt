@@ -96,45 +96,38 @@ AppWindow {
             Layout.fillHeight: true
             spacing: 0
 
-            ColumnLayout {
+            Rectangle {
+                id: sidebar
                 Layout.preferredWidth: 236
-                Layout.maximumWidth: 236
                 Layout.fillHeight: true
-                spacing: 0
+                color: Theme.sidebar
 
-                SidebarStatus {
-                    Layout.fillWidth: true
-                    Layout.margins: 14
-                    Layout.topMargin: 14
-                    dev: win.dev
-                }
-                Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 4
 
-                Repeater {
-                    model: win.pages
-                    Rectangle {
-                        id: nav
-                        required property int index
-                        required property var modelData
-                        Layout.fillWidth: true
-                        Layout.leftMargin: 8
-                        Layout.rightMargin: 8
-                        Layout.topMargin: index === 0 ? 8 : 0
-                        implicitHeight: 40
-                        radius: 8
-                        color: win.pageIndex === index ? Theme.accentSoft : navHover.hovered ? Theme.hover : "transparent"
-                        HoverHandler { id: navHover }
-                        TapHandler { onTapped: win.pageIndex = nav.index }
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            spacing: 12
-                            Icon { name: nav.modelData.icon; size: 18; color: win.pageIndex === nav.index ? Theme.accent : Theme.textPrimary }
-                            Txt { Layout.fillWidth: true; text: nav.modelData.label; wrapMode: Text.NoWrap; strong: win.pageIndex === nav.index }
+                    Repeater {
+                        model: win.pages
+                        NavItem {
+                            required property int index
+                            required property var modelData
+                            Layout.fillWidth: true
+                            glyph: modelData.icon
+                            label: modelData.label
+                            selected: win.pageIndex === index
+                            onClicked: win.pageIndex = index
                         }
                     }
+                    Item { Layout.fillHeight: true }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+                    SidebarStatus {
+                        Layout.fillWidth: true
+                        Layout.margins: 2
+                        Layout.topMargin: 10
+                        dev: win.dev
+                    }
                 }
-                Item { Layout.fillHeight: true }
             }
 
             Rectangle { Layout.fillHeight: true; width: 1; color: Theme.border }
