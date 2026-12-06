@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.10
+Version:        0.2.11
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -71,6 +71,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sun Dec 06 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.11-1
+- Update which 8.0.6 -> 8.0.7 in Cargo.lock
+
 * Sun Dec 06 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.10-1
 - Sidebar restyled in software-factory style: new NavItem (accent-soft selection, focus ring, DemiBold
 - Txt/SettingRow untouched
