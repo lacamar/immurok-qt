@@ -263,7 +263,7 @@ fn fw_check(args: &Value) -> Result<Value, String> {
     Ok(out)
 }
 
-fn lock_screen_pam() -> Value {
+fn lock_screen_pam(touch_unlock: bool) -> Value {
     let dir = std::path::Path::new(immurok_client::pam::PAM_DIR);
     let read = |s: &str| std::fs::read_to_string(dir.join(s)).ok();
     let env = std::env::var("NOCTALIA_PAM_SERVICE").ok();
@@ -280,13 +280,14 @@ fn lock_screen_pam() -> Value {
         "path": dir.join(&service),
         "exists": text.is_some(),
         "present": present,
+        "touch_unlock": touch_unlock,
     })
 }
 
 fn pam_snapshot() -> Value {
-    let (sudo_on, polkit_on) = query_settings()
-        .map(|s| (s.unlock_sudo, s.unlock_polkit))
-        .unwrap_or((true, true));
+    let (sudo_on, polkit_on, screen_on) = query_settings()
+        .map(|s| (s.unlock_sudo, s.unlock_polkit, s.unlock_screen))
+        .unwrap_or((true, true, false));
     json!({
         "services": service_status()
             .iter()
@@ -294,7 +295,7 @@ fn pam_snapshot() -> Value {
             .collect::<Vec<_>>(),
         "isolated": probe_isolation().map(|i| i.isolated),
         "to_repair": services_to_repair(sudo_on, polkit_on),
-        "lock_screen": lock_screen_pam(),
+        "lock_screen": lock_screen_pam(screen_on),
     })
 }
 

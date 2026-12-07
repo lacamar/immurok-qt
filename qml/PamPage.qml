@@ -91,7 +91,7 @@ PageScroll {
 
     Group {
         title: "Lock screen"
-        description: "The noctalia lock screen authenticates through this PAM service."
+        description: "A touch unlocks the noctalia lock screen through logind, or through this PAM service."
         SettingRow {
             id: lockRow
             readonly property var lock: page.snapshot === null ? null : page.snapshot.lock_screen
@@ -99,11 +99,13 @@ PageScroll {
             subtitle: lock === null ? "Checking…"
                 : !lock.exists ? lock.path + " does not exist"
                 : lock.present ? lock.path + " includes pam_immurok"
-                : lock.path + " does not include pam_immurok — fingerprint cannot unlock the lock screen"
-            subtitleTone: lock === null ? Theme.textSecondary : lock.present ? Theme.success : Theme.danger
+                : lock.touch_unlock ? "A touch unlocks through logind (Features → Unlock screen)"
+                : "Turn on Unlock screen in Features to unlock with a touch"
+            readonly property bool active: lock !== null && (lock.present || lock.touch_unlock)
+            subtitleTone: lock === null ? Theme.textSecondary : active ? Theme.success : Theme.warning
             Chip {
-                text: lockRow.lock === null ? "" : lockRow.lock.present ? "Active" : "Inactive"
-                tone: lockRow.lock === null ? "" : lockRow.lock.present ? "success" : "danger"
+                text: lockRow.lock === null ? "" : lockRow.active ? "Active" : "Off"
+                tone: lockRow.lock === null ? "" : lockRow.active ? "success" : "warning"
             }
         }
     }
