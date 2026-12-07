@@ -45,6 +45,7 @@ QtObject {
     readonly property int contentMaxWidth: 1100
     readonly property color scrim: Qt.rgba(0, 0, 0, dark ? 0.5 : 0.28)
     readonly property string mono: "monospace"
+    readonly property int fontTitle: 20
     readonly property int animFast: 120
     readonly property int animMedium: 220
 }

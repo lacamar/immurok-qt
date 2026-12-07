@@ -10,19 +10,18 @@ RowLayout {
     readonly property bool paired: up && dev.paired
     readonly property bool unpaired: up && dev.status.device_unpaired
     property string connText: ""
-    spacing: 12
+    spacing: 8
 
     readonly property string bluetoothText: connected ? "Bluetooth: connected"
         : (up && dev.status.link_up) ? "Bluetooth: connected, device starting up…" : "Bluetooth: not connected"
     readonly property string linkText: unpaired ? "Link: no longer linked"
         : paired ? "Link: linked" : connected ? "Link: not linked" : "Link: shown once connected"
-    readonly property string iconName: connected ? "bluetooth" : paired ? "bluetooth" : "bluetooth-off"
+    readonly property string tone: !up ? "danger" : connected && paired && !unpaired ? "success" : connected ? "warning" : ""
 
-    Icon {
+    StatusDot {
         Layout.alignment: Qt.AlignTop
-        name: side.iconName
-        size: 32
-        color: side.connected && side.paired && !side.unpaired ? Theme.accent : Theme.textPrimary
+        Layout.topMargin: 5
+        tone: side.tone
     }
 
     ColumnLayout {
@@ -32,7 +31,7 @@ RowLayout {
             Layout.fillWidth: true
             text: side.up && dev.status.name !== "" ? dev.status.name : "immurok"
             strong: true
-            font.pixelSize: 17
+            font.pixelSize: 14
             elide: Text.ElideRight
             wrapMode: Text.NoWrap
         }

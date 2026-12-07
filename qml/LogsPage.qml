@@ -86,7 +86,8 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: 24
+        anchors.topMargin: 8
         spacing: 6
 
         RowLayout {

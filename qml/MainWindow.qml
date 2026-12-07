@@ -61,36 +61,6 @@ AppWindow {
         anchors.fill: parent
         spacing: 0
 
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: 46
-            color: Theme.surface
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
-            Txt { anchors.centerIn: parent; text: win.title; strong: true; wrapMode: Text.NoWrap }
-            Btn {
-                id: menuButton
-                anchors.right: parent.right
-                anchors.rightMargin: 8
-                anchors.verticalCenter: parent.verticalCenter
-                kind: "flat"
-                iconName: "menu"
-                implicitWidth: 36
-                onClicked: menu.popup(menuButton, 0, menuButton.height)
-                Menu {
-                    id: menu
-                    MenuItem { text: "Setup Wizard…"; onTriggered: win.actionRequested("setup") }
-                    Menu {
-                        title: "Theme"
-                        ButtonGroup { id: themeGroup }
-                        MenuItem { text: "System"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "system"; onTriggered: ThemeSource.setTheme("system") }
-                        MenuItem { text: "Light"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "light"; onTriggered: ThemeSource.setTheme("light") }
-                        MenuItem { text: "Dark"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "dark"; onTriggered: ThemeSource.setTheme("dark") }
-                    }
-                    MenuItem { text: "Quit"; onTriggered: win.actionRequested("quit") }
-                }
-            }
-        }
-
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -105,7 +75,16 @@ AppWindow {
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 12
+                    anchors.topMargin: 16
                     spacing: 4
+
+                    RowLayout {
+                        spacing: 10
+                        Layout.leftMargin: 6
+                        Layout.bottomMargin: 14
+                        Icon { name: "fingerprint"; size: 26; color: Theme.accent }
+                        Txt { text: "immurok"; strong: true; font.pixelSize: 17; wrapMode: Text.NoWrap }
+                    }
 
                     Repeater {
                         model: win.pages
@@ -132,18 +111,65 @@ AppWindow {
 
             Rectangle { Layout.fillHeight: true; width: 1; color: Theme.border }
 
-            StackLayout {
-                id: stack
+            ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                currentIndex: win.pageIndex
+                spacing: 0
 
-                DevicePage { id: devicePage; win: win; active: win.pageIndex === 0 && win.visible }
-                FeaturesPage { win: win }
-                KeysPage { id: keysPage; win: win; active: win.pageIndex === 2 && win.visible }
-                FingerprintsPage { win: win; active: win.pageIndex === 3 && win.visible }
-                PamPage { win: win; active: win.pageIndex === 4 && win.visible }
-                LogsPage { id: logsPage; active: win.pageIndex === 5 && win.visible; windowShown: win.visible }
+                Item {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 14
+                    implicitHeight: 52
+
+                    RowLayout {
+                        width: Math.min(parent.width - 48, Theme.contentMaxWidth)
+                        x: (parent.width - width) / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+
+                        Txt {
+                            Layout.fillWidth: true
+                            text: win.pages[win.pageIndex].label
+                            strong: true
+                            font.pixelSize: Theme.fontTitle
+                            wrapMode: Text.NoWrap
+                            Accessible.role: Accessible.Heading
+                        }
+                        Btn {
+                            id: menuButton
+                            kind: "flat"
+                            iconName: "menu"
+                            implicitWidth: 36
+                            onClicked: menu.popup(menuButton, 0, menuButton.height)
+                            Menu {
+                                id: menu
+                                MenuItem { text: "Setup Wizard…"; onTriggered: win.actionRequested("setup") }
+                                Menu {
+                                    title: "Theme"
+                                    ButtonGroup { id: themeGroup }
+                                    MenuItem { text: "System"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "system"; onTriggered: ThemeSource.setTheme("system") }
+                                    MenuItem { text: "Light"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "light"; onTriggered: ThemeSource.setTheme("light") }
+                                    MenuItem { text: "Dark"; checkable: true; ButtonGroup.group: themeGroup; checked: Theme.mode === "dark"; onTriggered: ThemeSource.setTheme("dark") }
+                                }
+                                MenuItem { text: "Quit"; onTriggered: win.actionRequested("quit") }
+                            }
+                        }
+                    }
+                }
+
+                StackLayout {
+                    id: stack
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    currentIndex: win.pageIndex
+
+                    DevicePage { id: devicePage; win: win; active: win.pageIndex === 0 && win.visible }
+                    FeaturesPage { win: win }
+                    KeysPage { id: keysPage; win: win; active: win.pageIndex === 2 && win.visible }
+                    FingerprintsPage { win: win; active: win.pageIndex === 3 && win.visible }
+                    PamPage { win: win; active: win.pageIndex === 4 && win.visible }
+                    LogsPage { id: logsPage; active: win.pageIndex === 5 && win.visible; windowShown: win.visible }
+                }
             }
         }
     }

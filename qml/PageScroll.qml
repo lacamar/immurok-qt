@@ -7,12 +7,12 @@ ScrollView {
     default property alias content: col.data
     clip: true
     contentWidth: availableWidth
-    contentHeight: col.implicitHeight + 48
+    contentHeight: col.implicitHeight + 32
     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
     ColumnLayout {
         id: col
-        y: 24
+        y: 8
         width: Math.min(scroll.availableWidth - 48, Theme.contentMaxWidth)
         x: (scroll.availableWidth - width) / 2
         spacing: 20
