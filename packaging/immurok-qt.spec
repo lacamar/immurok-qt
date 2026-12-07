@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.11
+Version:        0.2.12
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -71,6 +71,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sun Dec 06 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.12-1
+- Bumped async-process 2.6.0, async-signal 0.2.15, memchr 2.8.4, serde_json 1.0.156, signal-hook-regis
+
 * Sun Dec 06 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.11-1
 - Update which 8.0.6 -> 8.0.7 in Cargo.lock
 
