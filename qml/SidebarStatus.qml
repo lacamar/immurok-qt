@@ -16,7 +16,7 @@ RowLayout {
         : (up && dev.status.link_up) ? "Bluetooth: connected, device starting up…" : "Bluetooth: not connected"
     readonly property string linkText: unpaired ? "Link: no longer linked"
         : paired ? "Link: linked" : connected ? "Link: not linked" : "Link: shown once connected"
-    readonly property string tone: !up ? "danger" : connected && paired && !unpaired ? "success" : connected ? "warning" : ""
+    readonly property string tone: dev === null ? "" : !up ? "danger" : connected && paired && !unpaired ? "success" : connected ? "warning" : ""
 
     StatusDot {
         Layout.alignment: Qt.AlignTop

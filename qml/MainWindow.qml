@@ -143,6 +143,7 @@ AppWindow {
                             onClicked: menu.popup(menuButton, 0, menuButton.height)
                             Menu {
                                 id: menu
+                                MenuItem { text: "Version " + win.appVersion; enabled: false }
                                 MenuItem { text: "Setup Wizard…"; onTriggered: win.actionRequested("setup") }
                                 Menu {
                                     title: "Theme"
