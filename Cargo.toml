@@ -1,6 +1,6 @@
 [package]
 name = "immurok-qt"
-version = "0.2.14"
+version = "0.2.15"
 edition = "2024"
 license = "Apache-2.0"
 description = "immurok settings app and auth dialog on Qt 6 (QML) and Rust"
