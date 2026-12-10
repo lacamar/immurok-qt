@@ -299,26 +299,6 @@ fn pam_snapshot() -> Value {
     })
 }
 
-pub fn pam_error_text(e: &PamError) -> String {
-    match e {
-        PamError::AuthCancelled => "Authorization cancelled".into(),
-        PamError::HelperFailed { lines, .. } => lines
-            .iter()
-            .find(|l| l.starts_with("ERROR:"))
-            .cloned()
-            .unwrap_or_else(|| "PAM helper failed".into()),
-        PamError::NoPolkitAgent => {
-            "No polkit authentication agent is running. Start your desktop's polkit agent, or run \
-                                    `immurok-cli pam install sudo` in a terminal."
-                .into()
-        }
-        PamError::HelperNotFound => {
-            "immurok-pam-helper was not found. Re-run `make install`.".into()
-        }
-        PamError::Spawn(s) => format!("Could not run pkexec: {s}"),
-    }
-}
-
 fn pam_report_toasts(action: &str, report: &HelperReport) -> Vec<String> {
     report
         .lines
@@ -343,34 +323,40 @@ fn pam_report_toasts(action: &str, report: &HelperReport) -> Vec<String> {
 }
 
 fn pam_error_json(e: &PamError) -> Value {
-    let (toasts, dialog) = match e {
-        PamError::AuthCancelled => (vec!["Authorization cancelled".to_string()], Value::Null),
+    let (toasts, dialog): (Vec<String>, Option<(&str, &str)>) = match e {
+        PamError::AuthCancelled => (vec!["Authorization cancelled".into()], None),
         PamError::HelperFailed { lines, .. } => {
             let errs: Vec<String> = lines
                 .iter()
                 .filter(|l| l.starts_with("ERROR:"))
                 .cloned()
                 .collect();
-            (
-                if errs.is_empty() {
-                    vec!["PAM helper failed".to_string()]
-                } else {
-                    errs
-                },
-                Value::Null,
-            )
+            if errs.is_empty() {
+                (vec!["PAM helper failed".into()], None)
+            } else {
+                (errs, None)
+            }
         }
         PamError::NoPolkitAgent => (
             Vec::new(),
-            json!({"title": "No authentication agent", "body": pam_error_text(e)}),
+            Some((
+                "No authentication agent",
+                "No polkit authentication agent is running. Start your desktop's polkit agent, or run \
+                                    `immurok-cli pam install sudo` in a terminal.",
+            )),
         ),
         PamError::HelperNotFound => (
             Vec::new(),
-            json!({"title": "Helper not found", "body": pam_error_text(e)}),
+            Some((
+                "Helper not found",
+                "immurok-pam-helper was not found. Re-run `make install`.",
+            )),
         ),
-        PamError::Spawn(_) => (vec![pam_error_text(e)], Value::Null),
+        PamError::Spawn(s) => (vec![format!("Could not run pkexec: {s}")], None),
     };
-    json!({"ok": false, "toasts": toasts, "dialog": dialog, "message": pam_error_text(e)})
+    let message = dialog.map_or_else(|| toasts[0].clone(), |(_, body)| body.to_string());
+    let dialog = dialog.map(|(title, body)| json!({"title": title, "body": body}));
+    json!({"ok": false, "toasts": toasts, "dialog": dialog, "message": message})
 }
 
 fn pam_run(args: &Value) -> Value {
@@ -672,4 +658,55 @@ pub fn fp_slots_info(bitmap: u8) -> Value {
         "any": s.any(),
         "switch_slot": SWITCH_SLOT,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn helper_failed_toasts_every_error_line_and_messages_the_first() {
+        let v = pam_error_json(&PamError::HelperFailed {
+            code: 1,
+            lines: vec!["OK: x".into(), "ERROR: a".into(), "ERROR: b".into()],
+        });
+        assert_eq!(v["toasts"], json!(["ERROR: a", "ERROR: b"]));
+        assert_eq!(v["message"], "ERROR: a");
+        assert_eq!(v["dialog"], Value::Null);
+    }
+
+    #[test]
+    fn helper_failed_without_error_lines_falls_back() {
+        let v = pam_error_json(&PamError::HelperFailed {
+            code: 1,
+            lines: vec![],
+        });
+        assert_eq!(v["toasts"], json!(["PAM helper failed"]));
+        assert_eq!(v["message"], "PAM helper failed");
+    }
+
+    #[test]
+    fn dialog_errors_message_the_dialog_body() {
+        let v = pam_error_json(&PamError::HelperNotFound);
+        assert_eq!(v["toasts"], json!([]));
+        assert_eq!(v["dialog"]["title"], "Helper not found");
+        assert_eq!(v["message"], v["dialog"]["body"]);
+        let v = pam_error_json(&PamError::NoPolkitAgent);
+        assert_eq!(v["dialog"]["title"], "No authentication agent");
+        assert!(
+            v["message"]
+                .as_str()
+                .unwrap()
+                .starts_with("No polkit authentication agent is running. Start")
+        );
+    }
+
+    #[test]
+    fn spawn_and_cancel_toast_the_message() {
+        let v = pam_error_json(&PamError::Spawn("boom".into()));
+        assert_eq!(v["toasts"], json!(["Could not run pkexec: boom"]));
+        assert_eq!(v["message"], "Could not run pkexec: boom");
+        let v = pam_error_json(&PamError::AuthCancelled);
+        assert_eq!(v["message"], "Authorization cancelled");
+    }
 }
