@@ -1,13 +1,3 @@
-const WRAPPERS: [&str; 7] = [
-    "ERROR:ENROLL_FAILED:",
-    "ERROR:DELETE_FAILED:",
-    "ERROR:SLOT_CLEAR_FAILED:",
-    "ERROR:OTP_FAILED:",
-    "ERROR:READ_FAILED:",
-    "ERROR:VERIFY_FAILED:",
-    "ERROR:FACTORY_RESET_FAILED:",
-];
-
 fn map(s: &str) -> Option<&'static str> {
     Some(match s {
         r if r.contains("FP-gate timeout") || r.contains("Read failed") => {
@@ -32,17 +22,7 @@ fn map(s: &str) -> Option<&'static str> {
 }
 
 pub fn friendly(raw: &str) -> String {
-    if let Some(m) = map(raw) {
-        return m.to_string();
-    }
-    for w in WRAPPERS {
-        if let Some(inner) = raw.strip_prefix(w)
-            && let Some(m) = map(inner)
-        {
-            return m.to_string();
-        }
-    }
-    raw.to_string()
+    map(raw).map_or_else(|| raw.to_string(), str::to_string)
 }
 
 pub fn fw_friendly(e: &immurok_client::fwupdate::error::FwUpdateError) -> String {
