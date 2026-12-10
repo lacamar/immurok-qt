@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.16
+Version:        0.2.17
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -71,6 +71,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Thu Dec 10 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.17-1
+- Merged pam_error_text into pam_error_json (single PamError match, one ERROR-line filter)
+- added 4 unit tests
+- lint and test pass
+
 * Thu Dec 10 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.16-1
 - Removed dead WRAPPERS prefix-strip loop from friendly()
 - map(raw) covers wrapped errors via contains
