@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.17
+Version:        0.2.18
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -71,6 +71,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Fri Dec 11 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.18-1
+- Cargo.lock now has only the 10 listed semver bumps
+- windows-sys refs restored to 0.61.2, unicode-width 0.2.3 kept
+- --locked consistent
+- lint and tests pass
+
 * Thu Dec 10 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.17-1
 - Merged pam_error_text into pam_error_json (single PamError match, one ERROR-line filter)
 - added 4 unit tests
