@@ -3,7 +3,7 @@
 
 Name:           immurok-qt
 Version:        0.2.18
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
 License:        Apache-2.0
@@ -71,6 +71,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Thu Dec 17 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.18-2
+- Rebuild for Qt 6.12
+
 * Fri Dec 11 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.18-1
 - Cargo.lock now has only the 10 listed semver bumps
 - windows-sys refs restored to 0.61.2, unicode-width 0.2.3 kept
