@@ -9,8 +9,8 @@ Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 License:        Apache-2.0
 URL:            https://github.com/lacamar/%{name}
 Source0:        %{name}-%{version}.tar.gz
+Source1:        %{name}-%{version}-vendor.tar.xz
 
-BuildRequires:  anda-srpm-macros
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc-c++
 BuildRequires:  lld
@@ -34,11 +34,11 @@ Qt 6 settings app, setup wizard, quick-fill panel and fingerprint auth dialog
 for the immurok fingerprint key, themed from the noctalia shell palette.
 
 %prep
-%autosetup
-rm -f .cargo/config.toml
+%autosetup -a1
+%cargo_prep -N
+cat vendor/cargo-config.toml >> .cargo/config.toml
 
 %build
-%cargo_prep_online
 %cargo_build
 
 %install
