@@ -2,8 +2,8 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.18
-Release:        2%{?dist}
+Version:        0.2.19
+Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
 License:        Apache-2.0
@@ -71,6 +71,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sun Dec 20 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.19-1
+- Unlink dialog warns of the factory reset when the other slot is empty, unknown or the device is offl
+
 * Thu Dec 17 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.18-2
 - Rebuild for Qt 6.12
 
