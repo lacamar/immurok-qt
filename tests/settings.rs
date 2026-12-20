@@ -4,15 +4,10 @@ use std::os::unix::net::UnixListener;
 use std::sync::{Arc, Mutex};
 
 use immurok_qt::ops;
-use serde_json::{Value, json};
+use serde_json::json;
 
-const KEYS: [(&str, &str); 5] = [
-    ("sudo", "UNLOCK_SUDO"),
-    ("polkit", "UNLOCK_POLKIT"),
-    ("screen", "UNLOCK_SCREEN"),
-    ("lock", "LOCK_SCREEN"),
-    ("ssh", "SSH_TAKEOVER"),
-];
+mod common;
+use common::{KEYS, toggle_each_setting_and_restore};
 
 fn settings_reply(state: &HashMap<&str, bool>) -> String {
     let fields: Vec<String> = KEYS
@@ -52,23 +47,6 @@ fn fake_daemon(path: &std::path::Path) {
     });
 }
 
-fn settings() -> Value {
-    ops::run("poll", &Value::Null).unwrap()["settings"].clone()
-}
-
-fn toggle_each_setting_and_restore() {
-    let before = settings();
-    assert!(before.is_object(), "no settings: {before}");
-    for (name, _) in KEYS {
-        let original = before[name].as_bool().unwrap();
-        for on in [!original, original] {
-            ops::run("set_setting", &json!({"key": name, "on": on})).unwrap();
-            assert_eq!(settings()[name], json!(on), "{name} -> {on}");
-        }
-    }
-    assert_eq!(settings(), before);
-}
-
 #[test]
 fn set_setting_toggles_each_key() {
     let dir = tempfile::tempdir().unwrap();
@@ -81,10 +59,4 @@ fn set_setting_toggles_each_key() {
         ops::run("set_setting", &json!({"key": "bogus", "on": true})),
         Err("unknown setting bogus".to_string())
     );
-}
-
-#[test]
-#[ignore = "changes the settings of the live immurok daemon"]
-fn live_daemon_toggles_each_setting() {
-    toggle_each_setting_and_restore();
 }
