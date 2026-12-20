@@ -60,16 +60,17 @@ PageScroll {
     function run(action, n) {
         if (busy) return
         if (action === "unpair") {
-            win.confirm("Unlink from this computer?",
-                "The device clears this computer's host slot and the link key stored here is deleted. Fingerprints and keys on the device, and the other host's link, are not affected.",
+            const prompt = win.dev.unlink
+            win.confirm("Unlink from this computer?", prompt.message,
                 "Unlink", function(yes) {
                     if (!yes) return
+                    if (win.dev.unlink.message !== prompt.message) return run(action, n)
                     setBusy(true)
                     Rpc.call("unlink", {}, function(ok, value) {
-                        win.toast(ok ? "Unlinked" : "Unlink failed: " + Rpc.friendly(value))
+                        win.toast(ok ? value : "Unlink failed: " + Rpc.friendly(value), ok && value === "Unlinked" ? 3 : 8)
                         setBusy(false)
                     })
-                })
+                }, prompt.danger)
         } else if (action === "pair") {
             setBusy(true)
             win.linkGuide(function(ok) {

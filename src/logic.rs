@@ -4,6 +4,7 @@ use immurok_client::fingerprint::FpSlots;
 use immurok_client::fwupdate::{MANDATORY_MIN_VERSION, ProgressEvent, stage_label};
 use immurok_client::hosts::HostSlots;
 use immurok_client::status::ConnParams;
+use immurok_common::dual_host::{UnpairOutcome, classify_unpair_response};
 use immurok_common::fwupdate::version::{FirmwareVersion, normalize_semver};
 
 use crate::errors::friendly;
@@ -39,6 +40,58 @@ pub fn is_second_host(slots: Option<HostSlots>) -> bool {
     match slots {
         Some(s) if s.supported => (s.slot1 || s.slot2) && !s.bound(s.active),
         _ => false,
+    }
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+pub struct UnlinkPrompt {
+    pub message: &'static str,
+    pub danger: bool,
+}
+
+pub fn unlink_prompt(connected: bool, slots: Option<HostSlots>) -> UnlinkPrompt {
+    let (message, danger) = match slots {
+        _ if !connected => (
+            "The device is not connected. Only the link key stored here is deleted, and the device keeps \
+             its link to this computer. WARNING: if the device reconnects before you unlink and no other \
+             computer is linked to it, it does a full factory reset. This erases all fingerprints and keys \
+             on the device.",
+            true,
+        ),
+        Some(s) if s.supported && s.both_bound() => (
+            "The device clears this computer's host slot and the link key stored here is deleted. \
+             Fingerprints and keys on the device, and the other host's link, are not affected.",
+            false,
+        ),
+        Some(s) if s.supported && s.bound(s.active) => (
+            "WARNING: no other computer is linked to this device. Unlinking the last computer does a full \
+             factory reset. This erases all fingerprints and all SSH, OTP and API keys on the device, and \
+             cannot be undone.",
+            true,
+        ),
+        _ => (
+            "WARNING: could not verify whether another computer is linked to this device. If this is the \
+             last linked computer, unlinking does a full factory reset. This erases all fingerprints and \
+             all SSH, OTP and API keys on the device, and cannot be undone.",
+            true,
+        ),
+    };
+    UnlinkPrompt { message, danger }
+}
+
+pub fn unlink_result(response: &str) -> Result<&'static str, String> {
+    match classify_unpair_response(response) {
+        UnpairOutcome::Cleared => Ok("Unlinked"),
+        UnpairOutcome::ClearedUnconfirmed => Ok(
+            "Unlinked on this computer. The device did not confirm that it cleared its host slot.",
+        ),
+        UnpairOutcome::ClearedLocalOnly => {
+            Ok("Unlinked on this computer only. The device was not connected and keeps its link.")
+        }
+        UnpairOutcome::ClearedSlotUnpaired => Ok(
+            "Unlinked on this computer only. The active host slot was not linked, so nothing changed on the device.",
+        ),
+        UnpairOutcome::Refused | UnpairOutcome::Failed => Err(response.to_string()),
     }
 }
 
@@ -427,6 +480,71 @@ mod tests {
             slot2,
             active,
             mine: None,
+        }
+    }
+
+    #[test]
+    fn unlink_is_harmless_only_when_both_slots_are_linked() {
+        for active in [1, 2] {
+            let p = unlink_prompt(true, Some(slots(true, true, active)));
+            assert!(!p.danger);
+            assert!(p.message.contains("are not affected"));
+        }
+    }
+
+    #[test]
+    fn unlink_of_last_host_warns_about_factory_reset() {
+        for s in [slots(true, false, 1), slots(false, true, 2)] {
+            let p = unlink_prompt(true, Some(s));
+            assert!(p.danger);
+            assert!(p.message.contains("no other computer is linked"));
+            assert!(p.message.contains("factory reset"));
+            assert!(!p.message.contains("not affected"));
+        }
+    }
+
+    #[test]
+    fn unlink_with_unknown_slots_warns_about_factory_reset() {
+        for s in [
+            None,
+            Some(HostSlots::default()),
+            Some(slots(false, false, 1)),
+            Some(slots(true, false, 2)),
+        ] {
+            let p = unlink_prompt(true, s);
+            assert!(p.danger);
+            assert!(p.message.contains("could not verify"));
+            assert!(p.message.contains("factory reset"));
+        }
+    }
+
+    #[test]
+    fn offline_unlink_says_the_device_keeps_its_link_and_warns() {
+        let p = unlink_prompt(false, None);
+        assert!(p.danger);
+        assert!(p.message.contains("the device keeps its link"));
+        assert!(p.message.contains("factory reset"));
+    }
+
+    #[test]
+    fn unlink_result_tells_partial_outcomes_apart() {
+        assert_eq!(unlink_result("OK:CLEARED"), Ok("Unlinked"));
+        for (response, part) in [
+            ("OK:CLEARED_UNCONFIRMED", "did not confirm"),
+            ("OK:CLEARED_LOCAL_ONLY", "was not connected"),
+            ("OK:CLEARED_SLOT_UNPAIRED", "nothing changed on the device"),
+        ] {
+            assert!(
+                unlink_result(response).unwrap().contains(part),
+                "{response}"
+            );
+        }
+    }
+
+    #[test]
+    fn unlink_result_keeps_errors_and_unknown_replies() {
+        for response in ["ERROR:SLOT_CLEAR_REFUSED", "OK:SOMETHING_NEW"] {
+            assert_eq!(unlink_result(response), Err(response.to_string()));
         }
     }
 

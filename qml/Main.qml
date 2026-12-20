@@ -102,6 +102,7 @@ QtObject {
         else if (scene === "keys-sample") { main.pageIndex = 2; present(main); sample.start(); return { win: main, wait: 3200 } }
         else if (scene === "logs-sample") { main.pageIndex = 5; present(main); sample.start(); return { win: main, wait: 3200 } }
         else if (scene === "firmware-updating") { main.pageIndex = 0; present(main); sample.start(); return { win: main, wait: 3200 } }
+        else if (scene === "unlink") { main.pageIndex = 0; sample.start(); return { win: main, wait: 3200 } }
         else if (scene === "quickfill") { quick.open(); return { win: quick, wait: 1500 } }
         return { win: main, wait: 900 }
     }
@@ -131,6 +132,10 @@ QtObject {
                 ]
                 main.keysPage.shownId = "otp0"
                 main.keysPage.shownCode = "492817"
+            } else if (Util.grabScene() === "unlink") {
+                main.devicePage.run("unpair", 0)
+                Rpc.local("log", { text: main.confirmDialog.message })
+                Rpc.local("log", { text: "danger " + main.confirmDialog.danger })
             } else {
                 main.devicePage.firmware.device = "1.9.0.fb6f"
                 main.devicePage.firmware.phase = "updating"

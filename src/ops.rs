@@ -14,9 +14,7 @@ use immurok_client::fingerprint::{
 };
 use immurok_client::fwupdate::store::FwStore;
 use immurok_client::fwupdate::{PreparedUpdate, execute, prepare, query_device_status};
-use immurok_client::hosts::{
-    HostSlots, clear_other_slot, clear_own_slot, pair_progress, pair_start, slot_status,
-};
+use immurok_client::hosts::{HostSlots, clear_other_slot, pair_progress, pair_start, slot_status};
 use immurok_client::keys::{
     KeyCategory, KeyEntry, add_api, add_otp, cancel_gate, capacity, delete_key, generate_ssh,
     get_api, get_otp, import_ssh, list_keys, ssh_public_key_line,
@@ -27,13 +25,13 @@ use immurok_client::status::{
     SettingKey, Settings, query_conn_params, query_paired, query_settings, query_status,
     set_setting,
 };
-use immurok_client::{open_log_stream, probe_isolation, probe_log_level};
+use immurok_client::{DaemonClient, open_log_stream, probe_isolation, probe_log_level};
 
 use crate::errors::{friendly, fw_friendly};
 use crate::logic::{
     LOG_CAP, ProgressMerger, Snapshot, classify, conn_params_markup, failure_dialog_text,
     is_outdated, is_second_host, live_badge, noctalia_pam_service, open_bluetooth_settings,
-    pam_auth_includes, pam_has_immurok, plan_label,
+    pam_auth_includes, pam_has_immurok, plan_label, unlink_prompt, unlink_result,
 };
 use crate::settings_store;
 
@@ -129,7 +127,7 @@ fn slots_json(h: &HostSlots) -> Value {
 
 fn poll() -> Value {
     match query_status() {
-        Err(e) => json!({"down": true, "error": e}),
+        Err(e) => json!({"down": true, "error": e, "unlink": unlink_prompt(false, None)}),
         Ok(s) => {
             let settings = query_settings().ok();
             let paired = query_paired().unwrap_or(false);
@@ -151,6 +149,7 @@ fn poll() -> Value {
                 "paired": paired,
                 "settings": settings.as_ref().map(settings_json),
                 "slots": slots.as_ref().map(slots_json),
+                "unlink": unlink_prompt(s.connected, slots),
             })
         }
     }
@@ -168,12 +167,12 @@ fn setting_key(name: &str) -> Result<SettingKey, String> {
 }
 
 fn unlink() -> Result<Value, String> {
-    clear_own_slot()?;
+    let message = unlink_result(&DaemonClient::connect()?.send("SLOT:CLEAR")?)?;
     let mut s = settings_store::load();
     s.clear_fingerprint_names();
     s.setup_completed = false;
     let _ = settings_store::save(&s);
-    Ok(Value::Null)
+    Ok(json!(message))
 }
 
 fn pair_failure(args: &Value) -> Value {
