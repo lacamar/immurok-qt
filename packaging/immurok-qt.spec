@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.20
+Version:        0.2.21
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -71,6 +71,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sun Dec 20 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.21-1
+- Cargo.lock redone with per-crate cargo update --precise for exactly the 13 listed crates (cc 1.14.0)
+- no extra bumps
+- lint and tests pass
+
 * Sun Dec 20 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.20-1
 - Vendor crates into Source1 and use stock %cargo_prep -N
 - drop anda-srpm-macros (missing for fedora-44-x86_64 in COPR). Offline local rpmbuild -bb with %check
