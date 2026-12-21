@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.22
+Version:        0.2.23
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -71,6 +71,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Mon Dec 21 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.23-1
+- Spec again drops anda-srpm-macros (aarch64-only in lacamar/arm64-misc), which failed fedora-44-x86_6
+- tree is the same as 0.2.22, which built on all 8 chroots
+
 * Mon Dec 21 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.22-1
 - COPR x86_64 chroots failed: anda-srpm-macros exists in COPR for aarch64 only. Spec now uses stock %c
 
