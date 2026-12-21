@@ -1,5 +1,6 @@
 %global debug_package %{nil}
 %global _lto_cflags %{nil}
+%global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
 Version:        0.2.21
@@ -10,7 +11,6 @@ License:        Apache-2.0
 URL:            https://github.com/lacamar/%{name}
 Source0:        %{name}-%{version}.tar.gz
 
-BuildRequires:  anda-srpm-macros
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc-c++
 BuildRequires:  lld
@@ -35,10 +35,10 @@ for the immurok fingerprint key, themed from the noctalia shell palette.
 
 %prep
 %autosetup
-rm -f .cargo/config.toml
+%cargo_prep -N
+sed -i '/^offline = true$/d' .cargo/config.toml
 
 %build
-%cargo_prep_online
 %cargo_build
 
 %install
