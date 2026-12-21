@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.21
+Version:        0.2.22
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -71,6 +71,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Mon Dec 21 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.22-1
+- COPR x86_64 chroots failed: anda-srpm-macros exists in COPR for aarch64 only. Spec now uses stock %c
+
 * Sun Dec 20 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.21-1
 - Cargo.lock redone with per-crate cargo update --precise for exactly the 13 listed crates (cc 1.14.0)
 - no extra bumps
