@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.28
+Version:        0.2.29
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -72,6 +72,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.29-1
+- Restored escaped macros in the spec changelog and the rpmspec parse test
+- the spec did not parse at HEAD, which blocked COPR builds of 0.2.27 and 0.2.28. Lint, tests and a lo
+- do not revert the spec fix for that
+
 * Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.28-1
 - Removed AuthDialogEnd, auth_exit_code and the auth_exit op
 - QML exits 1 directly with the shown guard kept, Rust exits 0
