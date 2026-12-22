@@ -29,16 +29,6 @@ QtObject {
     readonly property color accentSoft: Qt.alpha(accent, dark ? 0.26 : 0.12)
     readonly property color accentText: pick("mPrimary", dark ? "#8ab8f0" : "#1f62b8")
     readonly property color hover: Qt.alpha(textPrimary, 0.05)
-    readonly property color dangerSoft: Qt.alpha(danger, dark ? 0.16 : 0.09)
-    function tone(t) {
-        switch (t) {
-        case "fresh": return success
-        case "due": return warning
-        case "owner": return warning
-        case "danger": return danger
-        default: return textSecondary
-        }
-    }
     readonly property int radiusSmall: 8
     readonly property int radiusMedium: 12
     readonly property int radiusLarge: 16
