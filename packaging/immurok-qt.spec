@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.26
+Version:        0.2.27
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -72,6 +72,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.27-1
+- Updated async-io 2.7.0, cc 1.15.0, libc 0.2.192, ordered-stream 0.2.1 and smallvec 1.16.7 in Cargo.l
+- lint and tests pass
+
 * Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.26-1
 - Escaped RPM macros in the spec changelog, which broke spec parsing
 - added an rpmspec parse test. Lint, tests and a local SRPM build pass
