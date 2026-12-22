@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.24
+Version:        0.2.25
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -72,6 +72,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.25-1
+- Dropped aarch64-only anda-srpm-macros from the spec
+- stock %cargo_prep -N with --locked fixes the x86_64 COPR dependency failure. Lint, tests and local a
+- COPR not rebuilt. The host smoke install will fail until Qt 6.11.2 is upgraded to 6.12, which noctal
+- do not revert the spec fix for that
+
 * Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.24-1
 - Removed the stale-instance retire path and org.gtk.Actions from src/dbus.rs
 - immurok-gui-restart now uses org.freedesktop.Application.ActivateAction
