@@ -10,7 +10,7 @@ for u in $(loginctl list-users --no-legend 2>/dev/null | awk '$1 >= 1000 { print
         call call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s com.immurok.Settings 2>/dev/null | grep -q true
     }
     owned || continue
-    call call com.immurok.Settings /com/immurok/Settings org.gtk.Actions Activate 'sava{sv}' retire 0 0 >/dev/null 2>&1 || continue
+    call call com.immurok.Settings /com/immurok/Settings org.freedesktop.Application ActivateAction 'sava{sv}' retire 0 0 >/dev/null 2>&1 || continue
     i=0
     while owned && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
     owned && continue

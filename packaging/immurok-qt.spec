@@ -17,6 +17,7 @@ BuildRequires:  lld
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtbase-private-devel
 BuildRequires:  qt6-qtdeclarative-devel
+BuildRequires:  dbus-daemon
 BuildRequires:  desktop-file-utils
 
 Requires:       immurok
