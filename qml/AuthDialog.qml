@@ -26,9 +26,8 @@ AppWindow {
 
     onFrameSwapped: shown = true
     onClosing: close => {
-        const code = Rpc.local("auth_exit", { reason: "close", shown: dialog.shown })
-        if (code === null) close.accepted = false
-        else Qt.exit(code)
+        if (dialog.shown) Qt.exit(1)
+        else close.accepted = false
     }
 
     TextMetrics {
@@ -59,7 +58,11 @@ AppWindow {
         running: Util.env("IMMUROK_QT_AUTH_TEST") !== ""
         onTriggered: {
             if (Util.env("IMMUROK_QT_AUTH_TEST") === "close") dialog.close()
-            else cancelButton.clicked()
+            else if (Util.env("IMMUROK_QT_AUTH_TEST") === "early-close") {
+                dialog.shown = false
+                dialog.close()
+                Qt.exit(dialog.visible ? 0 : 1)
+            } else cancelButton.clicked()
         }
     }
 
@@ -193,7 +196,7 @@ AppWindow {
             Layout.margins: 14
             spacing: 10
             Item { Layout.fillWidth: true }
-            Btn { id: cancelButton; text: "Cancel"; kind: dialog.agent ? "danger" : "default"; onClicked: Qt.exit(Rpc.local("auth_exit", { reason: "cancel" })) }
+            Btn { id: cancelButton; text: "Cancel"; kind: dialog.agent ? "danger" : "default"; onClicked: Qt.exit(1) }
         }
     }
 }

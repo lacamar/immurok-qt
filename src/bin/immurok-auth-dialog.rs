@@ -2,17 +2,12 @@ use std::process::ExitCode;
 
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QString, QUrl};
 
-use immurok_qt::cli::{AuthDialogEnd, auth_exit_code, parse_auth_args};
+use immurok_qt::cli::parse_auth_args;
 use immurok_qt::shim::ffi::{shim_configure_app, shim_use_fusion_style};
 use immurok_qt::{QML_ROOT, backend};
 
-const DISMISSED_CODE: libc::c_int = match auth_exit_code(AuthDialogEnd::Dismissed) {
-    Some(code) => code as libc::c_int,
-    None => 0,
-};
-
 extern "C" fn on_term(_: libc::c_int) {
-    unsafe { libc::_exit(DISMISSED_CODE) }
+    unsafe { libc::_exit(0) }
 }
 
 fn main() -> ExitCode {
@@ -37,6 +32,6 @@ fn main() -> ExitCode {
     }
     match app.as_mut() {
         Some(app) => ExitCode::from(app.exec() as u8),
-        None => ExitCode::from(auth_exit_code(AuthDialogEnd::StartFailed).unwrap_or(0)),
+        None => ExitCode::SUCCESS,
     }
 }

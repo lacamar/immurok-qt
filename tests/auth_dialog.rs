@@ -50,3 +50,20 @@ fn auth_dialog_cancel_and_close_exit_one() {
         }
     }
 }
+
+#[test]
+fn auth_dialog_ignores_close_before_first_frame() {
+    let (out, log) = run(("IMMUROK_QT_AUTH_TEST", "early-close"), &[]);
+    assert_eq!(out.status.code(), Some(0), "{log}");
+}
+
+#[test]
+fn auth_dialog_exits_zero_on_sigterm() {
+    let status = Command::new("timeout")
+        .args(["--preserve-status", "--signal=TERM", "2"])
+        .arg(env!("CARGO_BIN_EXE_immurok-auth-dialog"))
+        .env("QT_QPA_PLATFORM", "offscreen")
+        .status()
+        .unwrap();
+    assert_eq!(status.code(), Some(0));
+}
