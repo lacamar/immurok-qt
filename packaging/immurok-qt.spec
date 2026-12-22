@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.27
+Version:        0.2.28
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -72,6 +72,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.28-1
+- Removed AuthDialogEnd, auth_exit_code and the auth_exit op
+- QML exits 1 directly with the shown guard kept, Rust exits 0
+- added integration tests for early close and SIGTERM
+
 * Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.27-1
 - Updated async-io 2.7.0, cc 1.15.0, libc 0.2.192, ordered-stream 0.2.1 and smallvec 1.16.7 in Cargo.l
 - lint and tests pass
