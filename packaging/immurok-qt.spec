@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 
 Name:           immurok-qt
-Version:        0.2.23
+Version:        0.2.24
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -72,6 +72,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.24-1
+- Removed the stale-instance retire path and org.gtk.Actions from src/dbus.rs
+- immurok-gui-restart now uses org.freedesktop.Application.ActivateAction
+- added a resident-instance test on a private bus and BuildRequires dbus-daemon. RPM build not run
+
 * Mon Dec 21 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.23-1
 - Spec again drops anda-srpm-macros (aarch64-only in lacamar/arm64-misc), which failed fedora-44-x86_6
 - tree is the same as 0.2.22, which built on all 8 chroots
