@@ -79,7 +79,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 
 * Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.25-1
 - Dropped aarch64-only anda-srpm-macros from the spec
-- stock %%cargo_prep -N with --locked fixes the x86_64 COPR dependency failure. Lint, tests and local a
+- stock %cargo_prep -N with --locked fixes the x86_64 COPR dependency failure. Lint, tests and local a
 - COPR not rebuilt. The host smoke install will fail until Qt 6.11.2 is upgraded to 6.12, which noctal
 - do not revert the spec fix for that
 
@@ -93,7 +93,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 - tree is the same as 0.2.22, which built on all 8 chroots
 
 * Mon Dec 21 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.22-1
-- COPR x86_64 chroots failed: anda-srpm-macros exists in COPR for aarch64 only. Spec now uses stock %%c
+- COPR x86_64 chroots failed: anda-srpm-macros exists in COPR for aarch64 only. Spec now uses stock %c
 
 * Sun Dec 20 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.21-1
 - Cargo.lock redone with per-crate cargo update --precise for exactly the 13 listed crates (cc 1.14.0)
@@ -101,8 +101,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 - lint and tests pass
 
 * Sun Dec 20 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.20-1
-- Vendor crates into Source1 and use stock %%cargo_prep -N
-- drop anda-srpm-macros (missing for fedora-44-x86_64 in COPR). Offline local rpmbuild -bb with %%check
+- Vendor crates into Source1 and use stock %cargo_prep -N
+- drop anda-srpm-macros (missing for fedora-44-x86_64 in COPR). Offline local rpmbuild -bb with %check
 - just lint/test pass. Unlink-dialog work already on main in baa7adf
 
 * Sun Dec 20 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.19-1
