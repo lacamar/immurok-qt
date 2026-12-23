@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.29
+Version:        0.2.30
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -72,6 +72,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Wed Dec 23 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.30-1
+- Update rustix 1.1.6 -> 1.1.7 in Cargo.lock
+- windows-sys 0.61.2 pins kept
+- lint and test pass
+
 * Tue Dec 22 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.29-1
 - Restored escaped macros in the spec changelog and the rpmspec parse test
 - the spec did not parse at HEAD, which blocked COPR builds of 0.2.27 and 0.2.28. Lint, tests and a lo
