@@ -1,6 +1,9 @@
 fn map(s: &str) -> Option<&'static str> {
     Some(match s {
-        r if r.contains("FP-gate timeout") || r.contains("Read failed") => {
+        r if r.contains("FP-gate timeout")
+            || r.contains("FP-gate failed: 0x06")
+            || r.contains("Read failed") =>
+        {
             "Timed out waiting for a fingerprint touch."
         }
         r if r.contains("FP-gate cancelled") => "Cancelled",
@@ -48,6 +51,14 @@ mod tests {
 
     #[test]
     fn gate_outcomes() {
+        assert_eq!(
+            friendly("ERROR:ENROLL_FAILED:FP-gate failed: 0x06"),
+            "Timed out waiting for a fingerprint touch."
+        );
+        assert_eq!(
+            friendly("ERROR:ENROLL_FAILED:FP-gate failed: 0x07"),
+            "Fingerprint didn't match after multiple attempts."
+        );
         assert_eq!(
             friendly("ERROR:OTP_FAILED:FP-gate timeout"),
             "Timed out waiting for a fingerprint touch."

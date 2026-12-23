@@ -200,7 +200,7 @@ fn otpauth_parse(args: &Value) -> Value {
     }
 }
 
-fn local_op(op: &str, args: &Value) -> Value {
+pub fn local_op(op: &str, args: &Value) -> Value {
     match op {
         "friendly" => json!(friendly(text(args, "raw"))),
         "gui_get" => gui_view(&settings_store::load()),
