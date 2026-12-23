@@ -1,10 +1,13 @@
+#[path = "common/run_limit.rs"]
+mod run_limit;
+
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
-use std::time::{Duration, Instant};
 
 use immurok_qt::dbus::{APP_ID, OBJECT_PATH};
+use run_limit::{MINUTE, output_within, ready_within};
 use zbus::blocking::Connection;
 use zbus::blocking::connection::Builder;
 use zbus::zvariant::Value;
@@ -56,12 +59,8 @@ fn gui(exe: &Path, home: &Path, address: &str) -> Command {
     command
 }
 
-fn wait_until(what: &str, mut ready: impl FnMut() -> bool) {
-    let deadline = Instant::now() + Duration::from_secs(30);
-    while !ready() {
-        assert!(Instant::now() < deadline, "timed out: {what}");
-        std::thread::sleep(Duration::from_millis(50));
-    }
+fn wait_until(what: &str, ready: impl FnMut() -> bool) {
+    assert!(ready_within(MINUTE / 2, ready), "timed out: {what}");
 }
 
 fn app_is_running(conn: &Connection) -> bool {
@@ -96,10 +95,8 @@ fn replaced_resident_serves_launches_until_application_retire_action() {
     wait_until("resident start", || app_is_running(&conn));
     std::fs::remove_file(&replaced).unwrap();
 
-    let mut launch = KillOnDrop(gui(installed, home.path(), &address).spawn().unwrap());
-    wait_until("launch forwarded", || {
-        launch.0.try_wait().unwrap().is_some_and(|s| s.success())
-    });
+    let launch = output_within(MINUTE / 2, &mut gui(installed, home.path(), &address));
+    assert!(launch.status.success(), "launch not forwarded: {launch:?}");
     assert!(resident.0.try_wait().unwrap().is_none());
 
     let introspection: String = conn

@@ -1,15 +1,19 @@
+#[path = "common/run_limit.rs"]
+mod run_limit;
+
 use std::process::{Command, Output};
 
+use run_limit::{MINUTE, output_within};
+
 fn run(env: (&str, &str), args: &[&str]) -> (Output, String) {
-    let out = Command::new("timeout")
-        .arg("60")
-        .arg(env!("CARGO_BIN_EXE_immurok-auth-dialog"))
-        .args(args)
-        .env("QT_QPA_PLATFORM", "offscreen")
-        .env("QT_LOGGING_TO_CONSOLE", "1")
-        .env(env.0, env.1)
-        .output()
-        .unwrap();
+    let out = output_within(
+        MINUTE,
+        Command::new(env!("CARGO_BIN_EXE_immurok-auth-dialog"))
+            .args(args)
+            .env("QT_QPA_PLATFORM", "offscreen")
+            .env("QT_LOGGING_TO_CONSOLE", "1")
+            .env(env.0, env.1),
+    );
     let log =
         String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout);
     (out, log)

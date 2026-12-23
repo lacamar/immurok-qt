@@ -1,9 +1,13 @@
+#[path = "common/run_limit.rs"]
+mod run_limit;
+
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use immurok_qt::ops;
+use run_limit::{MINUTE, output_within};
 use serde_json::{Value, json};
 
 fn fake_daemon(dir: &Path, name: &str, status: &str, slots: &str, clear: &str) -> PathBuf {
@@ -53,16 +57,16 @@ fn unlink_dialog_warns_unless_another_host_is_linked() {
         ),
     ] {
         let socket = fake_daemon(dir.path(), name, status, slots, "ERROR:UNEXPECTED");
-        let out = Command::new("timeout")
-            .args(["60", env!("CARGO_BIN_EXE_immurok-gui")])
-            .env("QT_QPA_PLATFORM", "offscreen")
-            .env("QT_LOGGING_TO_CONSOLE", "1")
-            .env("XDG_CONFIG_HOME", dir.path())
-            .env("IMMUROK_SOCKET", socket)
-            .env("IMMUROK_QT_GRAB", dir.path().join(format!("{name}.png")))
-            .env("IMMUROK_QT_GRAB_SCENE", "unlink")
-            .output()
-            .unwrap();
+        let out = output_within(
+            MINUTE,
+            Command::new(env!("CARGO_BIN_EXE_immurok-gui"))
+                .env("QT_QPA_PLATFORM", "offscreen")
+                .env("QT_LOGGING_TO_CONSOLE", "1")
+                .env("XDG_CONFIG_HOME", dir.path())
+                .env("IMMUROK_SOCKET", socket)
+                .env("IMMUROK_QT_GRAB", dir.path().join(format!("{name}.png")))
+                .env("IMMUROK_QT_GRAB_SCENE", "unlink"),
+        );
         let log = String::from_utf8_lossy(&out.stderr);
         assert!(out.status.success(), "{name}: {log}");
         assert!(!log.contains("qrc:/"), "{name}: {log}");

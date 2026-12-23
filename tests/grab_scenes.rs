@@ -1,18 +1,23 @@
+#[path = "common/run_limit.rs"]
+mod run_limit;
+
 use std::process::Command;
+
+use run_limit::{MINUTE, output_within};
 
 fn grab(scene: &str) -> String {
     let png = std::env::temp_dir().join(format!(
         "immurok-qt-grab-{}-{scene}.png",
         std::process::id()
     ));
-    let out = Command::new("timeout")
-        .args(["60", env!("CARGO_BIN_EXE_immurok-gui")])
-        .env("QT_QPA_PLATFORM", "offscreen")
-        .env("QT_LOGGING_TO_CONSOLE", "1")
-        .env("IMMUROK_QT_GRAB", &png)
-        .env("IMMUROK_QT_GRAB_SCENE", scene)
-        .output()
-        .unwrap();
+    let out = output_within(
+        MINUTE,
+        Command::new(env!("CARGO_BIN_EXE_immurok-gui"))
+            .env("QT_QPA_PLATFORM", "offscreen")
+            .env("QT_LOGGING_TO_CONSOLE", "1")
+            .env("IMMUROK_QT_GRAB", &png)
+            .env("IMMUROK_QT_GRAB_SCENE", scene),
+    );
     let log =
         String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{scene}: {log}");
