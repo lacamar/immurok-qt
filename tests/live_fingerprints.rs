@@ -1,12 +1,13 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use immurok_qt::backend::local_op;
 use immurok_qt::{ops, settings_store};
 use serde_json::{Value, json};
 
 const ATTEMPTS: u32 = 3;
+const SETTLE_LIMIT: Duration = Duration::from_secs(10);
 
 struct RestoreOnDrop {
     slot: u8,
@@ -32,9 +33,12 @@ fn bitmap() -> Result<u64, String> {
     list["bitmap"].as_u64().ok_or_else(|| list.to_string())
 }
 
-fn ask(body: &str) {
+fn ask(body: &str) -> u64 {
     eprintln!("person: {body}");
-    let _ = ops::run("notify", &json!({"body": body}));
+    ops::run("notify", &json!({"body": body}))
+        .ok()
+        .and_then(|id| id.as_u64())
+        .unwrap_or(0)
 }
 
 fn back_up(bits: u64, names_file: &Option<Vec<u8>>) {
@@ -61,11 +65,23 @@ fn back_up(bits: u64, names_file: &Option<Vec<u8>>) {
 fn enroll(slot: u8) -> Value {
     let ctl = ops::register(1, "enroll");
     let last = RefCell::new(Value::Null);
+    let shown = Cell::new(0);
+    let prompt = |body: &str| {
+        let _ = ops::run("notify_close", &json!({"id": shown.get()}));
+        shown.set(ask(body));
+    };
     ops::run_stream("enroll", &json!({"slot": slot}), &ctl, &|event| {
         eprintln!("enroll: {event}");
         match event["t"].as_str() {
-            Some("gate") => ask("Test: touch the sensor with an enrolled finger."),
-            Some("started") => ask("Test: now touch the sensor many times with a NEW finger."),
+            Some("gate") => prompt("Test: touch the sensor with an enrolled finger."),
+            Some("started") => prompt("Test: now use a NEW finger. Press and lift."),
+            Some("step") => prompt(&format!(
+                "{} of {}: {}. Then lift.",
+                event["captured"],
+                event["total"],
+                event["hint"].as_str().unwrap_or_default()
+            )),
+            Some("overlap") => prompt("Same position. Move the finger more, then press."),
             _ => {}
         }
         *last.borrow_mut() = event;
@@ -86,6 +102,18 @@ fn delete_with_touch(slot: u8) -> Result<Value, String> {
         }
     }
     result
+}
+
+fn settled_bitmap(expected: u64) -> u64 {
+    let start = Instant::now();
+    loop {
+        let bits = bitmap().unwrap();
+        eprintln!("bitmap {bits} after {:?}", start.elapsed());
+        if bits == expected || start.elapsed() > SETTLE_LIMIT {
+            return bits;
+        }
+        std::thread::sleep(Duration::from_secs(1));
+    }
 }
 
 fn shown_name(slot: u8) -> Value {
@@ -115,6 +143,6 @@ fn live_device_enrolls_renames_and_deletes_a_fingerprint() {
 
     delete_with_touch(slot).unwrap();
     local_op("gui_forget", &json!({"slot": slot}));
-    assert_eq!(bitmap().unwrap(), before);
+    assert_eq!(settled_bitmap(before), before);
     assert_eq!(shown_name(slot), default_name);
 }
