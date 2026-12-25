@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.31
+Version:        0.2.32
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -72,6 +72,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Fri Dec 25 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.32-1
+- Updated js-sys 0.3.108, rustix 1.1.7, thiserror and thiserror-impl 2.0.24, uuid 1.30.0 and the wasm-
+- windows-sys 0.61.2 entries kept
+- js-sys adds a lock-only tokio 1.55.0 entry for Emscripten
+- rustix 1.1.7 was reverted in 9061afc without a stated reason
+
 * Thu Dec 24 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.31-1
 - Live enroll, rename and delete passed on the IK-1
 - device state restored. Fixed touch timeout shown as mismatch. Intermittent stale slot after delete (
