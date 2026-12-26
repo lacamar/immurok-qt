@@ -3,7 +3,7 @@
 %global __cargo_common_opts %{__cargo_common_opts} --locked
 
 Name:           immurok-qt
-Version:        0.2.32
+Version:        0.2.33
 Release:        1%{?dist}
 Summary:        Qt settings app and auth dialog for the immurok fingerprint key
 
@@ -72,6 +72,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.immurok.Settings.
 %{_datadir}/icons/hicolor/*/apps/com.immurok.Settings.png
 
 %changelog
+* Sat Dec 26 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.33-1
+- immurok-auth-dialog exits 3 instead of aborting when Qt finds no display, so the session agent no lo
+
 * Fri Dec 25 2026 Lachlan Marie <lchlnm@pm.me> - 0.2.32-1
 - Updated js-sys 0.3.108, rustix 1.1.7, thiserror and thiserror-impl 2.0.24, uuid 1.30.0 and the wasm-
 - windows-sys 0.61.2 entries kept
