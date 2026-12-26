@@ -6,21 +6,28 @@ use immurok_qt::cli::parse_auth_args;
 use immurok_qt::shim::ffi::{shim_configure_app, shim_use_fusion_style};
 use immurok_qt::{QML_ROOT, backend};
 
+const DIALOG_NO_DISPLAY: libc::c_int = 3;
+
 extern "C" fn on_term(_: libc::c_int) {
     unsafe { libc::_exit(0) }
 }
 
+extern "C" fn on_abort(_: libc::c_int) {
+    unsafe { libc::_exit(DIALOG_NO_DISPLAY) }
+}
+
+fn on_signal(signal: libc::c_int, handler: extern "C" fn(libc::c_int)) {
+    unsafe { libc::signal(signal, handler as libc::sighandler_t) };
+}
+
 fn main() -> ExitCode {
-    unsafe {
-        libc::signal(
-            libc::SIGTERM,
-            on_term as extern "C" fn(libc::c_int) as libc::sighandler_t,
-        )
-    };
+    on_signal(libc::SIGTERM, on_term);
     let args: Vec<String> = std::env::args().collect();
     backend::set_auth_args(parse_auth_args(&args));
 
+    on_signal(libc::SIGABRT, on_abort);
     let mut app = QGuiApplication::new();
+    unsafe { libc::signal(libc::SIGABRT, libc::SIG_DFL) };
     shim_use_fusion_style();
     shim_configure_app(
         &QString::from("com.immurok.auth-dialog"),
@@ -30,8 +37,5 @@ fn main() -> ExitCode {
     if let Some(engine) = engine.as_mut() {
         engine.load(&QUrl::from(format!("{QML_ROOT}/AuthDialog.qml").as_str()));
     }
-    match app.as_mut() {
-        Some(app) => ExitCode::from(app.exec() as u8),
-        None => ExitCode::SUCCESS,
-    }
+    ExitCode::from(app.pin_mut().exec() as u8)
 }

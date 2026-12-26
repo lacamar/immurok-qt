@@ -71,3 +71,15 @@ fn auth_dialog_exits_zero_on_sigterm() {
         .unwrap();
     assert_eq!(status.code(), Some(0));
 }
+
+#[test]
+fn auth_dialog_exits_three_without_display() {
+    let out = output_within(
+        MINUTE,
+        Command::new(env!("CARGO_BIN_EXE_immurok-auth-dialog"))
+            .env_clear()
+            .env("QT_LOGGING_TO_CONSOLE", "1"),
+    );
+    let log = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(3), "{log}");
+}
