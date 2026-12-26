@@ -7,14 +7,15 @@ use immurok_qt::ops;
 use serde_json::{Value, json};
 
 const SERVICES: [&str; 2] = ["sudo", "polkit-1"];
+const PAM_FILES: [&str; 3] = ["sudo", "sudo-i", "polkit-1"];
 const RESTORE_WHEN_STDIN_CLOSES: &str = r#"
 set -e
 trap '' HUP INT TERM
 backup=$(mktemp -d)
-cp -a /etc/pam.d/sudo /etc/pam.d/polkit-1 "$backup"
+cp -a /etc/pam.d/sudo /etc/pam.d/sudo-i /etc/pam.d/polkit-1 "$backup"
 echo ready
 cat >/dev/null
-cp -a "$backup/sudo" "$backup/polkit-1" /etc/pam.d/
+cp -a "$backup/sudo" "$backup/sudo-i" "$backup/polkit-1" /etc/pam.d/
 rm -r "$backup"
 "#;
 
@@ -67,41 +68,60 @@ fn installed(service: &str) -> bool {
         .unwrap()
 }
 
-fn run_and_expect(action: &str, service: &str, toast: &str) {
+fn run_and_expect(action: &str, service: &str, toasts: &[impl AsRef<str>]) {
     let reply = ops::run("pam_run", &json!({"action": action, "services": [service]})).unwrap();
     eprintln!("{action} {service}: {reply}");
-    assert_eq!(
-        reply,
-        json!({"ok": true, "toasts": [format!("{toast} {service}")]})
-    );
+    let toasts: Vec<&str> = toasts.iter().map(AsRef::as_ref).collect();
+    assert_eq!(reply, json!({"ok": true, "toasts": toasts}));
+}
+
+fn remove_and_install(service: &str, files: &[&str], removed: &[&str]) {
+    let toasts = |prefix: &str| -> Vec<String> {
+        files
+            .iter()
+            .map(|file| format!("{prefix} {file}"))
+            .collect()
+    };
+    let originals: Vec<String> = files.iter().map(|file| pam_file(file)).collect();
+
+    run_and_expect("remove", service, removed);
+    assert!(!installed(service));
+    for (file, original) in files.iter().zip(&originals) {
+        assert_eq!(
+            pam_file(file).lines().collect::<Vec<_>>(),
+            without_immurok(original)
+        );
+    }
+    run_and_expect("remove", service, &toasts("Not present for"));
+
+    run_and_expect("add", service, &toasts("Installed for"));
+    assert!(installed(service));
+    for (file, original) in files.iter().zip(&originals) {
+        let after = pam_file(file);
+        eprintln!("{file} after install:\n{after}");
+        assert!(after.contains("pam_immurok.so"));
+        assert_eq!(without_immurok(&after), without_immurok(original));
+    }
+    run_and_expect("add", service, &toasts("Already present for"));
 }
 
 #[test]
 #[ignore = "removes and installs the live PAM lines and needs polkit authentication"]
 fn live_pam_remove_and_install() {
-    let before = SERVICES.map(pam_file);
+    let before = PAM_FILES.map(pam_file);
     for service in SERVICES {
         assert!(installed(service), "{service} is not installed");
     }
+    assert!(!before[1].contains("pam_immurok.so"));
     let restore = RootRestore::arm();
 
-    for (service, original) in SERVICES.iter().zip(&before) {
-        run_and_expect("remove", service, "Removed from");
-        assert!(!installed(service));
-        assert_eq!(
-            pam_file(service).lines().collect::<Vec<_>>(),
-            without_immurok(original)
-        );
-        run_and_expect("remove", service, "Not present for");
-
-        run_and_expect("add", service, "Installed for");
-        assert!(installed(service));
-        let after = pam_file(service);
-        eprintln!("{service} after install:\n{after}");
-        assert_eq!(without_immurok(&after), without_immurok(original));
-        run_and_expect("add", service, "Already present for");
-    }
+    remove_and_install(
+        "sudo",
+        &["sudo", "sudo-i"],
+        &["Removed from sudo", "Not present for sudo-i"],
+    );
+    remove_and_install("polkit-1", &["polkit-1"], &["Removed from polkit-1"]);
 
     drop(restore);
-    assert_eq!(SERVICES.map(pam_file), before);
+    assert_eq!(PAM_FILES.map(pam_file), before);
 }
