@@ -108,8 +108,8 @@ Replies are JSON; errors are strings. Each call runs on its own thread.
 | `pair_progress` | `PAIR:PROGRESS` | `IDLE`, `WAIT_FP`, `WAIT_BUTTON`, `ECDH`, `DONE`, `FAILED` | none |
 | `pair_failure` | `GET:CONN_PARAMS` | args `raw`, `second_host` | `src/logic.rs::short_supervision_timeout_advises_reconnect` |
 | `keys_list` | `KEY:CACHE:ssh`, `KEY:CACHE:names` | `entries`, `capacity`; works offline | live: `tests/live_keys.rs::live_device_adds_imports_and_deletes_keys` |
-| `key_get` | `GET:OTP:<name>` or `GET:API:<name>` | category `otp`, else `api` path | live: same |
-| `key_delete` | `KEY:DELETE:<SSH\|OTP\|API>:<index>` | category `ssh`, `otp`, `api`; `unknown key category <x>` | live: same (not the category error) |
+| `key_get` | `GET:otp:<name>` or `GET:api:<name>` | category `otp`, else `api` path | live: same |
+| `key_delete` | `KEY:DELETE:<ssh\|otp\|api>:<index>` | category `ssh`, `otp`, `api`; `unknown key category <x>` | live: same (not the category error) |
 | `key_generate_ssh` | `KEY:GENERATE:<hex>` | | live: same |
 | `key_import_ssh` | `KEY:IMPORT:<hex>` | reads `path`; `Cannot read file: <e>` | live: same (not the read error) |
 | `key_add_otp` | `KEY:OTP_IMPORT:<hex>` | rejects bad or empty base32; `Secret too long: …` | live: same (not the rejection) |
@@ -182,7 +182,7 @@ Other `Backend` members: `pending()` drains queued actions; signals `result`, `s
 | `org.freedesktop.Notifications` | `Notify`: app `immurok`, replaces 0, icon `com.immurok.Settings`, summary `immurok`, no actions, 5000 ms; `CloseNotification` | none |
 | `org.freedesktop.portal.Settings` | See Theme | none |
 | `data` for activation | `packaging/com.immurok.Settings.service`, `.desktop` (`DBusActivatable`), autostart with `--gapplication-service` | none (spec `desktop-file-validate` checks the `.desktop` file) |
-| `packaging/immurok-gui-restart` | Post-upgrade: `retire` per user, wait 3 s, `StartServiceByName` | none |
+| `packaging/immurok-gui-restart` | Post-upgrade, per user that owns the name: `retire`, wait up to 3 s; `StartServiceByName` only if the name is free | none |
 
 ## Lifecycle
 
@@ -242,7 +242,8 @@ Other `Backend` members: `pending()` drains queued actions; signals `result`, `s
 ## Auth dialog results
 
 - The dialog reads no sensor and returns no approval by itself. The caller authenticates and ends the dialog with `SIGTERM`.
-- Only exit 1 (user reject) and exit 3 (cannot show) are refusals. `imk` maps 1 to exit 77: manual: `docs/live-test-agent-cancel.md`.
+- `immurok-session-agent` sends `UI:CANCEL` for every dialog exit other than 0, signal death included, so a panic or crash rejects the request. Exit 1 is user reject; exit 3 is cannot show. Test: none
+- A rejected request makes `imk` exit 77: manual: `docs/live-test-agent-cancel.md`.
 - The countdown is visual. At 0 the dialog stays open.
 
 ## Settings file
@@ -341,7 +342,7 @@ A port must move this logic to code. All rows: test none, unless noted.
 | `FirmwareGroup.qml` | States `idle`, `checking`, `uptodate`, `ready`, `updating`, `success`, `failed`; check on page entry from idle, success, failed; outdated warning; `hop n/m:` prefix | none |
 | `SidebarStatus.qml` | Bluetooth and link text, tone, battery clamp 100 | none |
 | `FeaturesPage.qml` | Toggle texts; page disabled while daemon down | none |
-| `KeysPage.qml` | Reload on connect change; hide code on page exit; one `key_get` at a time; full-keystore disable; defaults OTP 128, API 50, SSH 32 | none |
+| `KeysPage.qml` | Reload on connect change; hide code on page exit or window hide; one `key_get` at a time; full-keystore disable; defaults OTP 128, API 50, SSH 32 | none |
 | `KeyAddModal.qml` | `Name cannot be empty.`; byte limits name SSH 15, OTP 29, API 31, service 29; `otpauth://` fills fields; `file://` URL decode; import confirm and progress; partial import text; base32 error shown without prefix | none |
 | `FingerprintsPage.qml` | Views; silent `NOT_CONNECTED`; switch card rules; add disabled without free slot | none |
 | `EnrollModal.qml` | Six-capture default, subtexts, stream end without result → cancelled | none |
@@ -350,10 +351,11 @@ A port must move this logic to code. All rows: test none, unless noted.
 | `LogsPage.qml` | Keeps 1001 lines; pause on scroll up with new-line count; reconnect; stream dropped when window hides; level colours | none |
 | `PamPage.qml` | Load once per run; isolation texts; lock screen active if PAM line or touch unlock | none |
 | `SetupWizard.qml` | Auto-advance when step complete; pause on manual navigation; bitmap cached while connected; busy locks; `No free fingerprint slot` | none |
-| `QuickFill.qml` | Case-insensitive filter on name and service; subtitles; selection clamp; close on focus loss while listing; `cancel_gate` on close while waiting | none |
+| `QuickFill.qml` | Case-insensitive filter on name and service; subtitles; selection clamp; close on focus loss while listing; `cancel_gate` on close while waiting; a `key_get` reply after close is dropped, so nothing reaches the clipboard | none |
 | `AuthDialog.qml` | Heading and text per mode; command flattening; whole-second countdown | none |
 | `Util.qml` | UTF-8 length and truncation, `123 456` code format, one-line clip, HTML escape | none |
 | `ToastHost.qml`, `Theme.qml`, `Main.qml` | Toast stack; derived colours; lifecycle rules above | none |
+| `Txt.qml`, `AuthDialog.qml`, `ToastHost.qml`, `LogsPage.qml` | Plain text only, so agent commands, names and log lines cannot add markup; only the connection popup is rich text, with escaping | none |
 | Accessibility | Names and roles on buttons, toggles, nav, chips, hints, status lines, toasts, command, countdown | none |
 
 ## Rust-side rules behind the UI
