@@ -295,7 +295,10 @@ Firmware cache and resume state: `~/.immurok/fwupdate/` (client crate).
 |------|------|
 | Quick-fill copies, closes, notifies `Copied to clipboard, cleared in 30 s` | none |
 | After 30 s: clear only if the clipboard still holds that value; close the notification | none |
-| The process stays alive during those 30 s against auto-exit only; `Ctrl+Q`, Quit and `retire` exit and leave the value | none |
+| Auto-exit waits for the 30 s clear | none |
+| `quit` (`Ctrl+Q`, menu, D-Bus) in service mode or during a firmware update only closes windows: the process stays and the clear still runs | none |
+| `quit` in non-service mode, or `retire`, without a firmware update: exit at once; the clear does not run | none |
+| `retire` during a firmware update is ignored: the clear still runs | none |
 | Keys page copies (SSH line, OTP code) are never cleared | none |
 
 ## Timers and polling
